@@ -2,12 +2,15 @@ import { ChevronRight, LogOut } from "lucide-react";
 import Link from "next/link";
 import { logout } from "@/app/(auth)/actions";
 import { SkyScene, skyStage } from "@/components/BreakySky";
+import { INTERESTS, cleanInterests } from "@/content/interests";
 import { quittingInfo } from "@/content/quitting";
 import { activityDates, countDays } from "@/lib/activity";
-import { db } from "@/lib/db";
+import { db, users } from "@/lib/db";
 import { dayKey } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
+import { ContactLine } from "@/components/LegalPage";
 import { HabitCalendar } from "../home/HabitCalendar";
+import { BlockedList } from "./BlockedList";
 import { DeleteAccount, UsernameForm } from "./ProfileForms";
 import { ShareBreaky } from "./ShareBreaky";
 
@@ -21,6 +24,10 @@ export default async function Me() {
     d.collection("checkins").find({ userId: user._id }).project({ day: 1, used: 1 }).sort({ day: -1 }).limit(62).toArray(),
     activityDates(user._id),
   ]);
+  const blockedDocs = user.blockedIds?.length
+    ? await (await users()).find({ _id: { $in: user.blockedIds } }).project<{ _id: import("mongodb").ObjectId; username: string }>({ username: 1 }).toArray()
+    : [];
+  const blocked = blockedDocs.map((b) => ({ id: b._id.toString(), name: b.username }));
   const logs: Record<string, boolean> = {};
   for (const c of checkins) if (typeof c.used === "boolean") logs[c.day as string] = c.used;
   const days = countDays(activity, user.tz);
@@ -77,16 +84,28 @@ export default async function Me() {
                 ` · since ${user.quitDate.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`}
               {user.weeklySpendCents ? ` · $${Math.round(user.weeklySpendCents / 100)}/week` : ""}
             </p>
+            {!!user.interests?.length && (
+              <p className="text-sm text-ink-soft">Cares about: {cleanInterests(user.interests).map((k) => INTERESTS[k].label).join(", ")}</p>
+            )}
           </div>
           <span className="flex items-center text-sm font-bold text-sky-dark">
             Edit <ChevronRight size={18} />
           </span>
         </Link>
+        <BlockedList people={blocked} />
         <form action={logout}>
           <button className="btn-3d flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3 font-bold text-ink ring-1 ring-line">
             <LogOut size={18} /> Log out
           </button>
         </form>
+      </section>
+
+      <section className="space-y-2">
+        <ContactLine />
+        <p className="flex justify-center gap-4 text-sm font-bold text-sky-dark">
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+        </p>
       </section>
 
       <DeleteAccount />

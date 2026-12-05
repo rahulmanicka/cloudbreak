@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BOARDS } from "@/content/boards";
 import { forViewer, posts } from "@/lib/community";
 import { db, type UserDoc } from "@/lib/db";
+import { CommunityRules } from "./CommunityRules";
 import { Composer } from "./Composer";
 import { HiddenCard, PostCard } from "./PostCard";
 
@@ -15,7 +16,12 @@ const CHIP: Record<string, string> = {
 };
 
 export async function Feed({ user, board }: { user: UserDoc; board?: string }) {
-  const filter = board ? { board, status: { $ne: "crisis" as const } } : { status: { $ne: "crisis" as const } };
+  const blocked = user.blockedIds ?? [];
+  const filter = {
+    ...(board ? { board } : {}),
+    status: { $ne: "crisis" as const },
+    ...(blocked.length ? { authorId: { $nin: blocked } } : {}),
+  };
   const docs = await (await posts()).find(filter).sort({ createdAt: -1 }).limit(40).toArray();
   const items = docs.map((d) => forViewer(d, user._id)).filter((v) => v !== null);
   const hasDemo = docs.some((d) => d.isDemo);
@@ -59,7 +65,7 @@ export async function Feed({ user, board }: { user: UserDoc; board?: string }) {
         </p>
       </div>
 
-      {board && <Composer board={board} />}
+      {board && (user.acceptedTermsAt ? <Composer board={board} /> : <CommunityRules />)}
       {!board && (
         <p className="text-center text-xs font-semibold text-ink-soft">Pick a board above to post. Every post is checked before anyone sees it.</p>
       )}
@@ -71,7 +77,7 @@ export async function Feed({ user, board }: { user: UserDoc; board?: string }) {
 
       <div className="space-y-3">
         {items.length === 0 && <p className="py-8 text-center text-ink-soft">No posts yet. Be the first.</p>}
-        {items.map((v) => (v.kind === "shown" ? <PostCard key={v.doc._id.toString()} p={v.doc} /> : <HiddenCard key={v.id} v={v} />))}
+        {items.map((v) => (v.kind === "shown" ? <PostCard key={v.doc._id.toString()} p={v.doc} viewerId={user._id.toString()} /> : <HiddenCard key={v.id} v={v} />))}
       </div>
     </div>
   );

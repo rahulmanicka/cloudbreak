@@ -16,6 +16,7 @@ const SignupSchema = z.object({
   password: z.string().min(8, "Password needs at least 8 characters"),
   age: z.enum(["under13", "13-17", "18+"], { message: "Pick your age range" }),
   tz: z.string().default("America/Los_Angeles"),
+  agree: z.literal("on", { message: "Please agree to the Terms and Privacy Policy" }),
 });
 
 export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
@@ -42,6 +43,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
       xp: 0,
       tracks: {},
       tz,
+      acceptedTermsAt: new Date(),
       createdAt: new Date(),
     } as never);
     const s = await session();

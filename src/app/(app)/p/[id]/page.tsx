@@ -5,6 +5,7 @@ import { DemoTag } from "@/components/ui";
 import { boardById } from "@/content/boards";
 import { comments, forViewer, posts, timeAgo } from "@/lib/community";
 import { requireUser } from "@/lib/session";
+import { CommunityRules } from "../../c/CommunityRules";
 import { Composer } from "../../c/Composer";
 import { ItemActions } from "../../c/ItemActions";
 import { HiddenCard, PostCard, RoleBadge } from "../../c/PostCard";
@@ -16,8 +17,22 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const post = await (await posts()).findOne({ _id: new ObjectId(id), status: "visible" });
   if (!post) notFound();
   const board = boardById(post.board);
+  const blocked = user.blockedIds ?? [];
+  const viewerId = user._id.toString();
+  if (blocked.some((b) => b.equals(post.authorId))) {
+    return (
+      <div className="space-y-4">
+        <Link href={`/c/${post.board}`} className="text-sm font-extrabold text-sky-dark">
+          ← {board?.name ?? "Back"}
+        </Link>
+        <p className="rounded-2xl bg-cloud p-4 text-center font-semibold text-ink-soft">
+          You blocked this person. You can unblock them in your profile settings.
+        </p>
+      </div>
+    );
+  }
 
-  const cs = (await (await comments()).find({ postId: post._id, status: { $ne: "crisis" } }).sort({ createdAt: 1 }).toArray())
+  const cs = (await (await comments()).find({ postId: post._id, status: { $ne: "crisis" }, ...(blocked.length ? { authorId: { $nin: blocked } } : {}) }).sort({ createdAt: 1 }).toArray())
     .map((c) => forViewer(c, user._id))
     .filter((v) => v !== null);
 
@@ -26,7 +41,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
       <Link href={`/c/${post.board}`} className="text-sm font-extrabold text-sky-dark">
         ← {board?.name ?? "Back"}
       </Link>
-      <PostCard p={post} link={false} />
+      <PostCard p={post} link={false} viewerId={viewerId} />
       <h2 className="text-sm font-extrabold uppercase tracking-wide text-ink-soft">Replies</h2>
       <div className="space-y-2 border-l-4 border-line pl-3">
         {cs.length === 0 && <p className="text-sm text-ink-soft">No replies yet.</p>}
@@ -40,14 +55,19 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 {v.doc.isDemo && <DemoTag />}
               </div>
               <p className="mt-1 whitespace-pre-line">{v.doc.body}</p>
-              <ItemActions type="comment" id={v.doc._id.toString()} upvotes={v.doc.upvotes} />
+              <ItemActions
+                type="comment"
+                id={v.doc._id.toString()}
+                upvotes={v.doc.upvotes}
+                author={v.doc.authorId.toString() !== viewerId ? { id: v.doc.authorId.toString(), name: v.doc.authorName } : undefined}
+              />
             </div>
           ) : (
             <HiddenCard key={v.id} v={v} />
           ),
         )}
       </div>
-      <Composer postId={id} />
+      {user.acceptedTermsAt ? <Composer postId={id} /> : <CommunityRules />}
     </div>
   );
 }

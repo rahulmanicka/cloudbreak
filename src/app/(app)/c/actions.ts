@@ -19,6 +19,7 @@ const MAX_LEN = 1000;
 
 export async function createPost(_: SubmitState, form: FormData): Promise<SubmitState> {
   const user = await requireUser();
+  if (!user.acceptedTermsAt) return { error: "Agree to the community rules first." };
   const board = String(form.get("board") ?? "");
   const body = String(form.get("body") ?? "").trim();
   if (!boardById(board)) return { error: "Pick a board." };
@@ -47,6 +48,7 @@ export async function createPost(_: SubmitState, form: FormData): Promise<Submit
 
 export async function createComment(_: SubmitState, form: FormData): Promise<SubmitState> {
   const user = await requireUser();
+  if (!user.acceptedTermsAt) return { error: "Agree to the community rules first." };
   const postId = String(form.get("postId") ?? "");
   const body = String(form.get("body") ?? "").trim();
   if (!ObjectId.isValid(postId)) return { error: "Post not found." };
@@ -117,6 +119,49 @@ export async function report(targetType: "post" | "comment", targetId: string, r
   revalidatePath("/c", "layout");
 }
 
+/**
+ * Block someone: their posts and replies disappear for you. It also files a report so a moderator
+ * looks at that person (App Store rule 1.2: blocking abusive users must notify the developer).
+ */
+export async function blockUser(authorId: string) {
+  const user = await requireUser();
+  if (!ObjectId.isValid(authorId)) return;
+  const target = new ObjectId(authorId);
+  if (target.equals(user._id)) return;
+  const d = await db();
+  await d.collection("users").updateOne({ _id: user._id }, { $addToSet: { blockedIds: target } });
+  const already = await d.collection("reports").findOne({ reporterId: user._id, targetType: "user", targetId: target });
+  if (!already) {
+    await d.collection("reports").insertOne({
+      reporterId: user._id,
+      targetType: "user",
+      targetId: target,
+      reason: "Blocked by a user",
+      status: "open",
+      createdAt: new Date(),
+    });
+  }
+  revalidatePath("/c", "layout");
+  revalidatePath("/p/[id]", "page");
+  revalidatePath("/me");
+}
+
+export async function unblockUser(userId: string) {
+  const user = await requireUser();
+  if (!ObjectId.isValid(userId)) return;
+  await (await db()).collection("users").updateOne({ _id: user._id }, { $pull: { blockedIds: new ObjectId(userId) } } as never);
+  revalidatePath("/c", "layout");
+  revalidatePath("/me");
+}
+
+/** Agree to the Terms + community rules. Required once before posting or replying. */
+export async function acceptCommunityRules() {
+  const user = await requireUser();
+  await (await db()).collection("users").updateOne({ _id: user._id }, { $set: { acceptedTermsAt: new Date() } });
+  revalidatePath("/c", "layout");
+  revalidatePath("/p/[id]", "page");
+}
+
 export async function adminDecide(targetType: "post" | "comment", targetId: string, action: "approve" | "remove") {
   const admin = await requireAdmin();
   const id = new ObjectId(targetId);
@@ -127,6 +172,17 @@ export async function adminDecide(targetType: "post" | "comment", targetId: stri
   await col.updateOne(filter, { $set: { status: action === "approve" ? "visible" : "removed" } });
   await d.collection("reports").updateMany({ targetId: id, status: "open" }, { $set: { status: "resolved" } });
   await d.collection("modLog").insertOne({ targetType, targetId: id, action, actor: admin._id, at: new Date() });
+  revalidatePath("/admin/moderation");
+}
+
+/** Mark the "blocked by a user" reports about one person as reviewed. */
+export async function resolveUserReports(userId: string) {
+  const admin = await requireAdmin();
+  if (!ObjectId.isValid(userId)) return;
+  const id = new ObjectId(userId);
+  const d = await db();
+  await d.collection("reports").updateMany({ targetType: "user", targetId: id, status: "open" }, { $set: { status: "resolved" } });
+  await d.collection("modLog").insertOne({ targetType: "user", targetId: id, action: "review_blocks", actor: admin._id, at: new Date() });
   revalidatePath("/admin/moderation");
 }
 

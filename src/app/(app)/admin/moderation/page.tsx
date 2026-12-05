@@ -1,7 +1,8 @@
 import { CATEGORY_LABEL, comments, posts, timeAgo } from "@/lib/community";
-import { users } from "@/lib/db";
+import type { ObjectId } from "mongodb";
+import { db, users } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { adminDecide, grantHelper } from "../../c/actions";
+import { adminDecide, grantHelper, resolveUserReports } from "../../c/actions";
 
 export default async function ModerationQueue() {
   await requireAdmin();
@@ -13,6 +14,21 @@ export default async function ModerationQueue() {
     (await comments()).find(q).sort({ createdAt: -1 }).limit(50).toArray(),
     (await users()).find({ ageBracket: "18+", role: "user" }).sort({ createdAt: -1 }).limit(20).toArray(),
   ]);
+  // People other users have blocked (each block files an open report). Look at their posts, remove what breaks the rules.
+  const blockedAgg = await (await db())
+    .collection("reports")
+    .aggregate<{ _id: ObjectId; blocks: number; last: Date }>([
+      { $match: { targetType: "user", status: "open" } },
+      { $group: { _id: "$targetId", blocks: { $sum: 1 }, last: { $max: "$createdAt" } } },
+      { $sort: { blocks: -1, last: -1 } },
+      { $limit: 30 },
+    ])
+    .toArray();
+  const names = new Map(
+    (await (await users()).find({ _id: { $in: blockedAgg.map((b) => b._id) } }).project<{ _id: ObjectId; username: string }>({ username: 1 }).toArray()).map(
+      (u) => [u._id.toString(), u.username],
+    ),
+  );
   const items = [
     ...ps.map((d) => ({ type: "post" as const, d })),
     ...cs.map((d) => ({ type: "comment" as const, d })),
@@ -81,6 +97,22 @@ export default async function ModerationQueue() {
           </div>
         );
       })}
+
+      <h2 className="pt-4 text-xl font-black">Blocked by users</h2>
+      <p className="text-sm text-ink-soft">
+        Each block files a report here. Check that person&apos;s posts and replies, remove anything that breaks the rules,
+        then mark it reviewed.
+      </p>
+      {blockedAgg.length === 0 && <p className="text-sm text-muted">Nobody has been blocked.</p>}
+      {blockedAgg.map((b) => (
+        <form key={b._id.toString()} action={resolveUserReports.bind(null, b._id.toString())} className="flex items-center justify-between rounded-xl bg-cloud p-3">
+          <span>
+            <span className="font-bold">{names.get(b._id.toString()) ?? "Deleted account"}</span>
+            <span className="text-sm text-ink-soft"> · blocked by {b.blocks} {b.blocks === 1 ? "person" : "people"} · {timeAgo(b.last)}</span>
+          </span>
+          <button className="rounded-lg bg-white px-3 py-1 text-sm font-black text-sky-dark ring-1 ring-line">Mark reviewed</button>
+        </form>
+      ))}
 
       <h2 className="pt-4 text-xl font-black">Grant helper badge</h2>
       <p className="text-sm text-ink-soft">

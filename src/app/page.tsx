@@ -40,6 +40,10 @@ export default async function Landing() {
         <p className="pt-2 text-center text-xs text-ink-soft">
           Ages 13+. No real names, no photos, no DMs. Every post is checked before anyone sees it.
         </p>
+        <p className="flex justify-center gap-4 text-xs font-bold text-sky-dark">
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+        </p>
       </div>
     </main>
   );

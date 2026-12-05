@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Field } from "@/components/ui";
 import { login, signup, type AuthState } from "./actions";
@@ -45,6 +46,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <p className="text-xs text-ink-soft">
             No real name, email, or photo needed. Please don&apos;t use your real name as your username.
           </p>
+          <label className="flex items-start gap-2 text-sm text-ink">
+            <input type="checkbox" name="agree" required className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand)]" />
+            <span>
+              I agree to the{" "}
+              <Link href="/terms" target="_blank" className="font-bold text-sky-dark">Terms</Link>, including the community
+              rules (zero tolerance for abuse), and the{" "}
+              <Link href="/privacy" target="_blank" className="font-bold text-sky-dark">Privacy Policy</Link>.
+            </span>
+          </label>
         </>
       )}
       {state.error && (

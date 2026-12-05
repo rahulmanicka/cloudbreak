@@ -47,8 +47,10 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   );
 }
 
-export function PostCard({ p, link = true }: { p: WithId<PostDoc>; link?: boolean }) {
+export function PostCard({ p, link = true, viewerId }: { p: WithId<PostDoc>; link?: boolean; viewerId?: string }) {
   const id = p._id.toString();
+  const authorId = p.authorId.toString();
+  const author = viewerId && authorId !== viewerId ? { id: authorId, name: p.authorName } : undefined;
   const body = <p className="mt-1.5 whitespace-pre-line text-[15px] leading-snug text-ink">{p.body}</p>;
   return (
     <article className="card flex gap-2 p-3 pr-4">
@@ -65,7 +67,7 @@ export function PostCard({ p, link = true }: { p: WithId<PostDoc>; link?: boolea
           {p.isDemo && <DemoTag />}
         </header>
         {link ? <Link href={`/p/${id}`}>{body}</Link> : body}
-        <ItemActions type="post" id={id} commentCount={p.commentCount} href={`/p/${id}`} />
+        <ItemActions type="post" id={id} commentCount={p.commentCount} href={`/p/${id}`} author={author} />
       </div>
     </article>
   );

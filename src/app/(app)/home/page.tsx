@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight, Lock, Smartphone } from "lucide-react";
+import { ArrowRight, ChevronRight, Wind } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BreakyAvatar } from "@/components/BreakyAvatar";
@@ -12,7 +12,7 @@ import { HabitCalendar } from "./HabitCalendar";
 import { StatTiles } from "./StatTiles";
 
 // Layout mirrors the chosen mockup (design/A-duolingo-bright.png) top to bottom:
-// hero lesson card → two stat tiles → daily check-in → coming-soon track → get real help → calendar.
+// hero lesson card → two stat tiles → daily check-in → craving SOS shortcut → get real help → calendar.
 // Breaky's sky lives on the profile page (/me).
 export default async function Home() {
   const user = await requireUser();
@@ -64,17 +64,18 @@ export default async function Home() {
 
       <DailyLog used={today in logs ? logs[today] : null} item={q.item} />
 
-      {/* Coming soon track */}
-      <div className="flex items-center gap-3 rounded-[1.5rem] bg-[#f1f3f6] p-4">
-        <Lock size={26} className="shrink-0 text-ink-soft" aria-hidden="true" />
+      {/* Craving shortcut: the SOS tools, one tap from home */}
+      <Link href="/sos" className="flex items-center gap-3 rounded-[1.5rem] bg-coral-soft p-4">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-coral-dark">
+          <Wind size={26} aria-hidden="true" />
+        </span>
         <div className="flex-1">
-          <p className="text-sm font-bold text-ink-soft">Coming soon:</p>
-          <p className="text-xl font-black text-ink-soft">Social media</p>
-          <p className="text-xs font-semibold text-muted">Learn to handle triggers online.</p>
+          <p className="text-sm font-bold text-coral-dark">Craving right now?</p>
+          <p className="text-xl font-black text-ink">Ride it out with SOS</p>
+          <p className="text-xs font-semibold text-ink-soft">Breathe with Breaky, play a quick game, or get help.</p>
         </div>
-        <Smartphone size={34} className="text-muted" aria-hidden="true" />
-        <ChevronRight size={20} className="text-muted" aria-hidden="true" />
-      </div>
+        <ChevronRight size={22} className="text-coral-dark" aria-hidden="true" />
+      </Link>
 
       {/* Get real help */}
       <Link href="/help" className="flex items-center gap-3 rounded-[1.5rem] bg-[#e5f4ff] p-3 pr-4">

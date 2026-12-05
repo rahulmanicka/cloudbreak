@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ContactLine } from "@/components/LegalPage";
 import { AB2711, CRISIS_RESOURCES, QUIT_RESOURCES, SCHOOL_RESOURCES, type Resource } from "@/content/resources";
 
 function ResourceRow({ r }: { r: Resource }) {
@@ -73,6 +75,15 @@ export default function HelpPage() {
           Business &amp; Professions Code §22950.5(d), which includes electronic cigarettes. What it covers: telling
           them, voluntarily, to get help. It doesn&apos;t cover being caught. This is general information, not legal
           advice.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-black">Contact Cloudbreak</h2>
+        <ContactLine />
+        <p className="flex gap-4 text-sm font-bold text-sky-dark">
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
         </p>
       </section>
     </div>

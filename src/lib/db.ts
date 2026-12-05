@@ -35,6 +35,12 @@ export interface UserDoc {
   quitDate?: Date;
   quitting?: "vape" | "cigarettes" | "pouches" | "other";
   weeklySpendCents?: number;
+  /** What they care about (onboarding chips); the coach ties quitting to these. Ids from content/interests.ts. */
+  interests?: string[];
+  /** People this user has blocked: their posts and replies are hidden from this user. */
+  blockedIds?: ObjectId[];
+  /** When they agreed to the Terms + community rules (required before posting). */
+  acceptedTermsAt?: Date;
   xp: number;
   tracks: Record<string, TrackProgress>;
   tz: string;

@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowBigUp, Flag, MessageCircle } from "lucide-react";
+import { ArrowBigUp, Ban, Flag, MessageCircle } from "lucide-react";
 import { useState, useTransition } from "react";
-import { report, upvote } from "./actions";
+import { blockUser, report, upvote } from "./actions";
 
 export function ItemActions({
   type,
@@ -10,20 +10,24 @@ export function ItemActions({
   upvotes,
   commentCount,
   href,
+  author,
 }: {
   type: "post" | "comment";
   id: string;
   upvotes?: number; // omit when the card shows a VoteColumn
   commentCount?: number;
   href?: string;
+  /** The author, so the viewer can block them. Omit on your own posts. */
+  author?: { id: string; name: string };
 }) {
   const [, start] = useTransition();
   const [voted, setVoted] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
+  const [blocking, setBlocking] = useState(false);
 
   return (
-    <div className="mt-2 flex items-center gap-4 text-sm font-semibold text-ink-soft">
+    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-ink-soft">
       {upvotes !== undefined && (
       <button
         aria-label="Upvote"
@@ -43,7 +47,20 @@ export function ItemActions({
         </a>
       )}
       <span className="flex-1" />
-      {reported ? (
+      {blocking && author ? (
+        <span className="flex basis-full flex-wrap items-center justify-end gap-1.5 rounded-xl bg-coral-soft px-2 py-1.5 text-xs">
+          <span className="mr-auto font-bold text-ink">Block {author.name}? You won&apos;t see their posts.</span>
+          <button
+            onClick={() => start(() => blockUser(author.id))}
+            className="rounded-full bg-coral px-2 py-0.5 font-bold text-white"
+          >
+            Block
+          </button>
+          <button onClick={() => setBlocking(false)} className="rounded-full bg-cloud px-2 py-0.5">
+            Cancel
+          </button>
+        </span>
+      ) : reported ? (
         <span className="text-xs text-muted">Reported. Thanks.</span>
       ) : reporting ? (
         <span className="flex gap-1">
@@ -61,9 +78,16 @@ export function ItemActions({
           ))}
         </span>
       ) : (
-        <button onClick={() => setReporting(true)} className="flex items-center gap-1 text-xs text-muted hover:text-coral" aria-label="Report">
-          <Flag size={14} aria-hidden="true" /> Report
-        </button>
+        <span className="flex items-center gap-3">
+          <button onClick={() => setReporting(true)} className="flex items-center gap-1 text-xs text-muted hover:text-coral" aria-label="Report">
+            <Flag size={14} aria-hidden="true" /> Report
+          </button>
+          {author && (
+            <button onClick={() => setBlocking(true)} className="flex items-center gap-1 text-xs text-muted hover:text-coral" aria-label={`Block ${author.name}`}>
+              <Ban size={14} aria-hidden="true" /> Block
+            </button>
+          )}
+        </span>
       )}
     </div>
   );
