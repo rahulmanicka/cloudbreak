@@ -2,6 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import { Breaky, type BreakyPose } from "@/components/BreakyAvatar";
+import { haptic } from "@/lib/native";
 import { logToday } from "./actions";
 
 const REACTION: Record<"none" | "no" | "yes", { pose: BreakyPose; line: string }> = {
@@ -16,6 +17,7 @@ export function DailyLog({ used, item }: { used: boolean | null; item: string })
   const r = REACTION[state === null ? "none" : state ? "yes" : "no"];
 
   function pick(v: boolean) {
+    haptic(v ? "tap" : "success");
     start(async () => {
       setState(v);
       await logToday(v);

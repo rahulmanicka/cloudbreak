@@ -10,6 +10,7 @@ import { LESSONS } from "@/content/lessons";
 import { VISUALS } from "@/components/visuals";
 import { Button } from "@/components/ui";
 import type { Lesson } from "@/content/lessons";
+import { haptic } from "@/lib/native";
 import { completeLesson, type CompleteResult } from "../actions";
 
 type Step = { kind: "card"; i: number } | { kind: "quiz"; i: number } | { kind: "done" };
@@ -28,6 +29,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   function finish(all: number[]) {
     setStep({ kind: "done" });
+    haptic("success");
     start(async () => {
       setResult(await completeLesson(lesson.slug, all));
       router.refresh(); // update XP in the header

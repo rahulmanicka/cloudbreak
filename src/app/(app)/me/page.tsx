@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/session";
 import { ContactLine } from "@/components/LegalPage";
 import { HabitCalendar } from "../home/HabitCalendar";
 import { BlockedList } from "./BlockedList";
+import { ReminderSetting } from "./ReminderSetting";
 import { DeleteAccount, UsernameForm } from "./ProfileForms";
 import { ShareBreaky } from "./ShareBreaky";
 
@@ -92,6 +93,7 @@ export default async function Me() {
             Edit <ChevronRight size={18} />
           </span>
         </Link>
+        <ReminderSetting />
         <BlockedList people={blocked} />
         <form action={logout}>
           <button className="btn-3d flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3 font-bold text-ink ring-1 ring-line">
