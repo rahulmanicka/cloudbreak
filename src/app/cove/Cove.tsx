@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ComponentProps } from "react";
 import { ArrowRight, BookOpen, CalendarDays, ChevronRight, House, LifeBuoy, UserRound, Waves } from "lucide-react";
+import { LessonArt } from "@/components/LessonArt";
 import { haptic } from "@/lib/native";
 import { CravingCheck } from "../(app)/home/CravingCheck";
 import { DailyLog } from "../(app)/home/DailyLog";
@@ -21,7 +22,7 @@ type Journal = {
 
 export function Cove({ journal, lesson }: {
   journal: Journal | null;
-  lesson: { title: string; slug: string } | null;
+  lesson: { title: string; slug: string; art: number } | null;
 }) {
   const [tab, setTab] = useState<"today" | "log">("today");
   const [scrolled, setScrolled] = useState(false);
@@ -55,7 +56,7 @@ export function Cove({ journal, lesson }: {
           <div className="cove-surf" />
           <div className="cove-sheet">
             <h1 className="sr-only">Today in Cloudbreak</h1>
-            <CravingCheck saved={journal ? journal.cravings[journal.today] ?? null : undefined} />
+            <CravingCheck fromCove saved={journal ? journal.cravings[journal.today] ?? null : undefined} />
             <button className="wave-action btn-3d" onClick={() => show("breath")}>
               <Waves size={25} strokeWidth={2.5} />
               <span>Ride it out <small>1 min</small></span>
@@ -75,8 +76,9 @@ export function Cove({ journal, lesson }: {
                   <ChevronRight size={18} />
                 </Link>
               )}
-              <Link href={lesson ? `/learn/${lesson.slug}` : "/learn"}>
-                <Image src={lesson ? `/lessons/${lesson.slug}.webp` : "/breaky/cheer.webp"} width={50} height={50} alt="" />
+              <Link href={lesson ? `/learn/${lesson.slug}?from=cove` : "/learn?from=cove"}>
+                {lesson ? <LessonArt art={lesson.art} className="size-12 rounded-control" /> :
+                  <Image src="/breaky/cheer.webp" width={50} height={50} alt="" />}
                 <span><small>{lesson ? "Next lesson" : "Lessons"}</small>{lesson?.title ?? "Review lessons"}</span>
                 <ChevronRight size={18} />
               </Link>
@@ -116,7 +118,7 @@ export function Cove({ journal, lesson }: {
           <button aria-current={tab === "today" ? "page" : undefined} onClick={() => show("today")}><House />Today</button>
           <button aria-current={tab === "log" ? "page" : undefined} onClick={() => show("log")}><CalendarDays />My log</button>
           <button className="cove-wave" aria-label="Breathe" onClick={() => show("breath")}><Waves /></button>
-          <Link href="/learn"><BookOpen />Learn</Link>
+          <Link href="/learn?from=cove"><BookOpen />Learn</Link>
           <Link href={journal ? "/me" : "/login"}><UserRound />{journal ? "Profile" : "Log in"}</Link>
         </nav>
       </div>

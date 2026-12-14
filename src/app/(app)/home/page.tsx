@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { LessonArt } from "@/components/LessonArt";
 import { LESSONS } from "@/content/lessons";
 import { quittingInfo } from "@/content/quitting";
 import { db } from "@/lib/db";
@@ -20,10 +21,8 @@ function NextSteps({ lesson }: { lesson: (typeof LESSONS)[number] | null }) {
       <h2 className="mb-3 text-xl font-black">For you</h2>
       <div className="overflow-hidden rounded-card bg-white shadow-paper">
         <Link href={lesson ? `/learn/${lesson.slug}` : "/learn"} className="step-row group">
-          <Image
-            src={lesson ? `/lessons/${lesson.slug}.webp` : "/breaky/cheer.webp"}
-            width={160} height={160} alt="" className="size-16 object-contain mix-blend-multiply"
-          />
+          {lesson ? <LessonArt art={lesson.art} className="size-16 rounded-control" /> :
+            <Image src="/breaky/cheer.webp" width={64} height={64} alt="" />}
           <div className="flex-1">
             <p className="text-sm font-extrabold text-sky-dark">{lesson ? "Next lesson" : "Review lessons"}</p>
             <h3 className="mt-1 text-lg font-black group-hover:underline">{lesson?.title ?? "You finished every lesson"}</h3>

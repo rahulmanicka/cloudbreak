@@ -227,9 +227,6 @@
   .cb-burst {
     opacity: 0;
   }
-  .cb-motion {
-    display: none;
-  }
   .cb-cloud-drift {
     left: var(--rest-x) !important;
     top: var(--rest-y) !important;
@@ -527,17 +524,9 @@
   .today-panel { padding: 1.5rem; }
 }
 
-.lesson-feature, .coach-intro, .breathing-scene {
+.coach-intro, .breathing-scene {
   background: var(--color-sky-soft) url("/sky-bg.webp") center bottom / cover;
   border-radius: var(--radius-card);
-}
-.lesson-feature {
-  display: flex;
-  padding: 1.5rem;
-  align-items: center;
-  gap: .5rem;
-  background-image: none;
-  background-color: var(--color-sky-soft);
 }
 .coach-intro {
   display: grid;
@@ -593,8 +582,6 @@
   .breathing-scene { margin: -1rem -1rem 0; border-radius: 0; }
   .app-shell:has(.feed), .app-shell:has(.shelf) { background: white; }
   .posts { margin-inline: -1rem; border-radius: 0; }
-  .shelf ol { border-radius: 0; margin-inline: -1rem; box-shadow: none; }
-  .lesson-feature { padding: 1.25rem 1rem; }
 }
 @container app (min-width: 48rem) {
   .account-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(25rem, 42%); }

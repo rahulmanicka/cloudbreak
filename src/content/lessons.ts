@@ -1,8 +1,5 @@
-// Lesson content. Rules (see README "Lesson content rules"):
-// - Every lesson cites its sources; every factual claim traces to one of them.
-// - U.S. government sources (CDC, NIDA, NCI's Smokefree Teen) are public domain; we paraphrase in our own words.
-// - No statistic appears unless a cited source states it.
-// Sources were fetched and checked on 2026-10-25.
+// Original lesson scenarios. Keep the slugs stable for saved completions and the offline course.
+export type Activity = "loop" | "wave" | "pack" | "sort" | "message" | "reset" | "restart" | "money";
 
 export interface Citation {
   title: string;
@@ -21,22 +18,23 @@ export interface Lesson {
   slug: string;
   track: string;
   title: string;
-  emoji: string;
-  cards: { title: string; body: string; visual?: "reward-loop" | "craving-wave" }[];
+  art: number;
+  activity: Activity;
+  cards: { title: string; body: string }[];
   quiz: QuizQuestion[];
   citations: Citation[];
 }
 
 const SRC = {
   cdcYouth: {
-    title: "E-Cigarettes and Youth: What Parents Need to Know",
+    title: "E-Cigarette Use Among Youth",
     org: "Centers for Disease Control and Prevention (CDC)",
     url: "https://www.cdc.gov/tobacco/e-cigarettes/youth.html",
   },
   nida: {
-    title: "Vaping Devices (Electronic Cigarettes) DrugFacts",
+    title: "Legal Doesn’t Mean Harmless · Nicotine and the reward system",
     org: "National Institute on Drug Abuse (NIDA), NIH",
-    url: "https://nida.nih.gov/publications/drugfacts/vaping-devices-electronic-cigarettes",
+    url: "https://nida.nih.gov/sites/default/files/mod2_69.pdf#page=3",
   },
   cravings: {
     title: "Deal With Vape Cravings",
@@ -88,364 +86,298 @@ const SRC = {
     org: "California Legislative Information",
     url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=48901",
   },
-  stanfordToolkit: {
-    title: "Tobacco Prevention Toolkit (incl. Healthy Futures, You and Me, Together Vape-Free)",
-    org: "Stanford REACH Lab",
-    url: "https://med.stanford.edu/tobaccopreventiontoolkit.html",
+  disposal: {
+    title: "How to Safely Dispose of E-Cigarettes",
+    org: "US Environmental Protection Agency",
+    url: "https://www.epa.gov/hw/how-safely-dispose-e-cigarettes-information-individuals",
   },
 } satisfies Record<string, Citation>;
 
 export const LESSONS: Lesson[] = [
   {
-    slug: "nicotine-and-your-brain",
-    track: "vaping",
-    title: "What nicotine does to a teen brain",
-    emoji: "🧠",
+    slug: "nicotine-and-your-brain", track: "vaping", art: 0, activity: "loop",
+    title: "Why your brain wants another hit",
     cards: [
       {
-        title: "Your brain is still under construction",
-        body: "The teen years are a big time for brain development, and it keeps going into young adulthood. The CDC says no tobacco product, vapes included, is safe, especially for teens and young adults.",
+        title: "The last bell rings",
+        body: "You head for the bus and reach into your pocket before you’ve even thought about vaping. How did that moment get tied to nicotine?",
       },
       {
-        title: "The reward loop",
-        body: "Nicotine switches on your brain's reward circuits and raises dopamine, a chemical messenger that makes your brain want to repeat whatever caused it. That loop is what makes vaping feel like something you need.",
-        visual: "reward-loop",
+        title: "A shortcut your brain learns",
+        body: "Most vapes contain nicotine. Nicotine increases dopamine in your brain’s reward system. That signal helps teach your brain to repeat what just happened.",
       },
       {
-        title: "What it can affect",
-        body: "The CDC says nicotine can harm the parts of a teen's brain that handle attention, learning, mood, and impulse control: the exact stuff you need for school.",
-      },
-      {
-        title: "Most vapes have it",
-        body: "Most e-cigarettes contain nicotine, and nicotine in any form is highly addictive. The aerosol also usually carries flavorings and other chemicals.",
+        title: "Why the bus stop matters",
+        body: "With repetition, the place itself can bring on an urge. Teen brains are still developing, and nicotine can affect focus, learning, mood and impulse control. A first step is noticing the cue.",
       },
     ],
     quiz: [
       {
-        q: "Which brain chemical does nicotine raise, making you want to use it again?",
+        q: "What can turn the bus stop into a cue?",
+        options: ["The walk to the bus is too short", "Vaping there many times", "You forgot your headphones"],
+        answer: 1, explain: "A familiar place can become linked to a repeated habit.",
+      },
+      {
+        q: "Which chemical messenger is part of the reward signal?",
         options: ["Dopamine", "Melatonin", "Insulin"],
-        answer: 0,
-        explain: "Nicotine raises dopamine in the reward circuit, which reinforces the habit.",
+        answer: 0, explain: "Nicotine increases dopamine in the brain’s reward system.",
       },
       {
-        q: "According to the CDC, nicotine can harm the parts of a teen brain that control…",
-        options: ["Only your sense of smell", "Attention, learning, mood, and impulse control", "Nothing, it's harmless"],
-        answer: 1,
-        explain: "Attention, learning, mood, and impulse control are all still developing in teens.",
-      },
-      {
-        q: "True or false: brain development is finished by the start of high school.",
-        options: ["True", "False"],
-        answer: 1,
-        explain: "False. NIDA says development continues into young adulthood.",
+        q: "Why does nicotine matter for a teen brain?",
+        options: ["The brain is already fully developed", "It only affects your sense of smell", "It can affect learning and attention"],
+        answer: 2, explain: "The areas involved in learning, attention, mood and impulse control are still developing.",
       },
     ],
-    citations: [SRC.cdcYouth, SRC.nida],
+    citations: [SRC.cdcYouth, SRC.nida, SRC.triggers],
   },
   {
-    slug: "cravings-pass",
-    track: "vaping",
-    title: "Cravings peak and pass",
-    emoji: "🌊",
+    slug: "cravings-pass", track: "vaping", art: 1, activity: "wave",
+    title: "Ride out a craving",
     cards: [
       {
-        title: "A craving is temporary",
-        body: "Cravings feel huge in the moment, but they fade, and they keep getting weaker the longer you stay quit. Your job isn't to never feel one. It's to outlast it.",
-        visual: "craving-wave",
+        title: "Halfway through homework",
+        body: "An urge hits and the same sentence keeps sliding past your eyes. You want to get through the next few moments. Where do you start?",
       },
       {
-        title: "Switch it up",
-        body: "When one hits, stop what you're doing and do something different. Even a small change in routine can shake it off.",
+        title: "An urge changes shape",
+        body: "Think of a wave building, cresting and falling. An urge can feel intense at its peak. It can also pass without you acting on it. There’s no fixed countdown.",
       },
       {
-        title: "Move or breathe",
-        body: "Walk, take the stairs a few times, or breathe in slowly through your nose and out through your mouth, about 10 times.",
-      },
-      {
-        title: "Don't do it alone",
-        body: "Text someone supportive, play a game on your phone, or chat with a free expert. That's what the SOS button in this app is for.",
+        title: "Change one thing",
+        body: "Stand up and walk to another room. Or try a slow breath in through your nose and out through your mouth. If you need company, text someone who knows you’re quitting.",
       },
     ],
     quiz: [
       {
-        q: "What happens to cravings the longer you stay vape-free?",
-        options: ["They get stronger forever", "They fade over time", "They stay exactly the same"],
-        answer: 1,
-        explain: "Smokefree Teen: cravings are temporary and fade the longer you stay quit.",
+        q: "What does the wave tell you?",
+        options: ["Every urge lasts exactly one minute", "An urge stays at its peak until you vape", "The intensity can change on its own"],
+        answer: 2, explain: "The shape is a reminder that cravings pass. The timing varies.",
       },
       {
-        q: "A craving hits during homework. Which move is on the expert list?",
-        options: ["Take one hit to take the edge off", "Get up and do something different", "Stare at the vape until it passes"],
-        answer: 1,
-        explain: "Changing what you're doing is a top tip. 'Just one hit' keeps the reward loop going.",
+        q: "Homework is a cue for you. What could interrupt that routine?",
+        options: ["Keep staring at the same sentence", "Take a short walk and come back", "Keep a vape on your desk"],
+        answer: 1, explain: "A small change in activity can help you get through an urge.",
       },
       {
-        q: "The breathing tip says to breathe in through your ___ and out through your ___.",
-        options: ["nose / mouth", "mouth / nose", "mouth / mouth"],
-        answer: 0,
-        explain: "In slowly through your nose, out slowly through your mouth, about 10 times.",
+        q: "You still feel an urge after a breathing break. What now?",
+        options: ["Try another tool or reach out", "Assume you’ve failed"],
+        answer: 0, explain: "You can switch strategies. One breathing break doesn’t have to do all the work.",
       },
     ],
     citations: [SRC.cravings],
   },
   {
-    slug: "first-week",
-    track: "vaping",
-    title: "Surviving the first week",
-    emoji: "📅",
+    slug: "first-week", track: "vaping", art: 2, activity: "pack",
+    title: "Get ready for day one",
     cards: [
       {
-        title: "Withdrawal is real, and it ends",
-        body: "Feeling irritable, anxious, down, tired, foggy, hungry, or having trouble sleeping is normal after quitting. These feelings fade if you stay away from vapes.",
+        title: "Pack for tomorrow",
+        body: "Tomorrow is your quit day. The morning rush is a hard time to make decisions. What can you get ready tonight?",
       },
       {
-        title: "Quit day: not even one hit",
-        body: "Take it one day at a time. Throw away your vapes, pods, and chargers so they're not there when it gets hard.",
+        title: "Make some space",
+        body: "Get vapes and pods out of reach. Ask a trusted adult to help take used vapes to a household hazardous waste collection site. Keep them out of regular trash and recycling.",
       },
       {
-        title: "Basics that help",
-        body: "Drink lots of water, make sleep a priority, and keep gum or snacks in your backpack.",
-      },
-      {
-        title: "Tell people",
-        body: "Let friends and family know your quit day, and ask for support in the first days and weeks. Reward yourself at the end of each vape-free day.",
+        title: "Plan for a bumpy start",
+        body: "Nicotine withdrawal can make you irritable, hungry or tired. You might find it harder to focus. Pack water and a snack, get some sleep and tell someone when you’d like a check-in.",
       },
     ],
     quiz: [
       {
-        q: "Which of these is a normal withdrawal symptom?",
-        options: ["Feeling irritable or restless", "Growing taller", "Better night vision"],
-        answer: 0,
-        explain: "Irritability, anxiety, low mood, tiredness, and trouble sleeping are all common, and they fade.",
+        q: "Where should a used vape go?",
+        options: ["Household hazardous waste collection", "The recycling bin", "A regular trash can"],
+        answer: 0, explain: "Vapes can contain nicotine and lithium batteries. Ask an adult to help find a safe collection site.",
       },
       {
-        q: "What should you do with your vapes, pods, and chargers on quit day?",
-        options: ["Hide them just in case", "Throw them away", "Give them to a friend"],
-        answer: 1,
-        explain: "Getting rid of them removes the easy option when a craving hits.",
+        q: "Which feeling could be nicotine withdrawal?",
+        options: ["Suddenly needing less sleep forever", "Being unusually irritable or distracted"],
+        answer: 1, explain: "Irritability and trouble concentrating can happen while your body adjusts.",
       },
       {
-        q: "What's the rule for quit day?",
-        options: ["Cut down to half", "Not even one hit", "Only vape at night"],
-        answer: 1,
-        explain: "Smokefree Teen: the most important thing on quit day is not vaping at all.",
+        q: "Which request gives a friend a clear way to help?",
+        options: ["“Fix everything for me.”", "“Guess when I need you.”", "“Can you check in after lunch tomorrow?”"],
+        answer: 2, explain: "A specific time and a simple request give your friend something they can do.",
       },
     ],
-    citations: [SRC.withdrawal, SRC.firstDay],
+    citations: [SRC.firstDay, SRC.withdrawal, SRC.disposal],
   },
   {
-    slug: "know-your-triggers",
-    track: "vaping",
-    title: "Know your triggers",
-    emoji: "🎯",
+    slug: "know-your-triggers", track: "vaping", art: 3, activity: "sort",
+    title: "Spot your triggers",
     cards: [
       {
-        title: "Three kinds",
-        body: "Social triggers (friends vaping, parties, being offered a flavor), everyday triggers (your phone, the school bathroom, homework), and emotional triggers (stress, boredom, even feeling happy).",
+        title: "Three paths to the same urge",
+        body: "A friend offers a vape. You open your phone after dinner. You’re buzzing after a win. All three moments could bring on a craving.",
       },
       {
-        title: "Social",
-        body: "Plan what you'll say ahead of time, avoid places where people vape, and ask friends not to vape around you.",
+        title: "Find the strongest clue",
+        body: "A person or an offer can be a social trigger. A familiar place or routine can be an everyday trigger. A feeling, even excitement, can be an emotional trigger.",
       },
       {
-        title: "Everyday",
-        body: "Change your routine, find a replacement habit, and watch out for downtime. That's when cravings sneak in.",
-      },
-      {
-        title: "Emotional",
-        body: "Take a break, move around, take care of yourself, and reach out to someone. Celebrate wins without a vape.",
+        title: "Decide ahead of time",
+        body: "Try an if–then plan. “If someone offers me a vape at lunch, then I’ll say I’m quitting and go shoot hoops.” Make your next move easy to picture.",
       },
     ],
     quiz: [
       {
-        q: "'Going into the school bathroom' is what kind of trigger?",
-        options: ["Social", "Everyday", "Emotional"],
-        answer: 1,
-        explain: "It's a place and routine, so it's an everyday trigger.",
+        q: "A friend offers a vape at a party. What’s the social cue?",
+        options: ["The time on the clock", "The offer from a friend", "Your excitement"],
+        answer: 1, explain: "The offer is social. The same situation can include other triggers too.",
       },
       {
-        q: "Can positive feelings like excitement be triggers?",
-        options: ["Yes", "No, only bad moods"],
-        answer: 0,
-        explain: "Happy, excited, or relieved can all trigger cravings too.",
+        q: "Could winning a game trigger a craving?",
+        options: ["Yes, even excitement can be a cue", "No, only difficult feelings count"],
+        answer: 0, explain: "A positive feeling can also be associated with vaping.",
       },
       {
-        q: "Best prep for a party where people will vape?",
-        options: ["Wing it", "Plan what you'll say if someone offers", "Bring your own vape just in case"],
-        answer: 1,
-        explain: "Having your line ready makes saying no way easier.",
+        q: "Which plan names both a cue and a response?",
+        options: ["“I’ll do better.”", "“I hope nobody asks.”", "“If I’m bored on the bus, I’ll start a puzzle.”"],
+        answer: 2, explain: "It links a specific moment to an action you can take.",
       },
     ],
     citations: [SRC.triggers, SRC.howToQuit],
   },
   {
-    slug: "asking-for-help-is-safe",
-    track: "vaping",
-    title: "Asking for help can't get you suspended",
-    emoji: "🛡️",
+    slug: "asking-for-help-is-safe", track: "vaping", art: 4, activity: "message",
+    title: "Find the words to ask for help",
     cards: [
       {
-        title: "You don't have to do it alone",
-        body: "Supportive people make quitting easier. That can be a parent, a counselor, a doctor, or a free quit line.",
+        title: "Five minutes before class",
+        body: "You’re outside the counselor’s office. You’d like help quitting, but you’re worried about what might happen if you say so. What’s a good first sentence?",
       },
       {
-        title: "California's AB 2711",
-        body: "Since January 1, 2025, California law says a student who voluntarily tells their school they use a tobacco product, in order to get help, can't be suspended just for that disclosure.",
+        title: "Start with a question",
+        body: "You can ask what stays private and what a counselor has to share. Then explain what you want help with. A trusted adult, a clinician or a quit line can help you make a plan.",
       },
       {
-        title: "What it does and doesn't cover",
-        body: "It protects you for coming forward to get help. It doesn't cover getting caught. And yes, vapes count: California's Education Code defines 'tobacco product' to include electronic cigarettes.",
-      },
-      {
-        title: "How to start the conversation",
-        body: "Try: “I've been vaping and I want to stop. Can you help me figure out how?” Telling them what kind of support you want really helps.",
+        title: "A protection in California",
+        body: "Under California Education Code §48900(h)(2), a student who voluntarily discloses tobacco use to seek support can’t be suspended solely for that disclosure. Separate conduct can still have consequences. Other places have different rules.",
       },
     ],
     quiz: [
       {
-        q: "Under AB 2711, what can't you be suspended for, by itself?",
-        options: [
-          "Getting caught vaping in class",
-          "Voluntarily telling the school you use, to seek help",
-          "Selling vapes",
-        ],
-        answer: 1,
-        explain: "The protection is for voluntarily disclosing in order to seek help.",
+        q: "What does California’s protection cover?",
+        options: ["Every incident with a vape", "A promise that no adult will be told", "The disclosure itself when you voluntarily ask for help"],
+        answer: 2, explain: "The protection concerns suspension solely for that disclosure. It doesn’t promise confidentiality.",
       },
       {
-        q: "When did this California law take effect?",
-        options: ["January 1, 2025", "It isn't a real law", "Only in 2030"],
-        answer: 0,
-        explain: "AB 2711 (Stats. 2024, Ch. 840) took effect January 1, 2025.",
+        q: "You’re unsure who will hear about the conversation. What can you ask?",
+        options: ["“What would you have to share, and with whom?”", "“Can we assume this is always private?”"],
+        answer: 0, explain: "Ask about privacy before sharing details so you know what to expect.",
       },
       {
-        q: "Who can help you quit?",
-        options: ["Only yourself", "Parents, counselors, doctors, free quit lines", "Nobody, it's embarrassing"],
-        answer: 1,
-        explain: "You don't have to do it alone. Check the Get Help tab for free services.",
+        q: "Which request gives a trusted adult a concrete next step?",
+        options: ["“You should know what to do.”", "“Can we look for quitting support together after school?”", "“I’ll handle everything alone.”"],
+        answer: 1, explain: "An action and a time make it easier to say yes and follow through.",
       },
     ],
     citations: [SRC.ab2711, SRC.edc48901, SRC.howToQuit],
   },
   {
-    slug: "stress-without-vaping",
-    track: "vaping",
-    title: "Stress without the vape",
-    emoji: "😮‍💨",
+    slug: "stress-without-vaping", track: "vaping", art: 5, activity: "reset",
+    title: "A reset for stressful moments",
     cards: [
       {
-        title: "The trap",
-        body: "It's tempting to reach for a vape when you're stressed or anxious, but vaping isn't an effective way to cope.",
+        title: "A notification lights up",
+        body: "It’s the grade you’ve been waiting for. Your shoulders tense up and your first thought is to vape. Could you give yourself a moment before deciding what to do?",
       },
       {
-        title: "Mood dips are temporary",
-        body: "Feeling worse right after quitting is usually temporary while your body adjusts to being without nicotine.",
+        title: "Notice the signal",
+        body: "Stress can bring on cravings. Quitting can temporarily leave you feeling more anxious or irritable too. Notice the feeling and give it a name.",
       },
       {
-        title: "What works instead",
-        body: "Stop and breathe, move your body, learn what sets off your anxiety, cut back on caffeine, and reach out to people you trust.",
+        title: "Pick a small reset",
+        body: "Try a slow breath, a short walk or a conversation with someone you trust. If anxiety keeps getting in the way of everyday life, reach out to a health professional.",
       },
     ],
     quiz: [
       {
-        q: "Is vaping an effective way to cope with stress?",
-        options: ["Yes", "No"],
-        answer: 1,
-        explain: "Smokefree Teen: vaping is not an effective way to cope.",
+        q: "What can a tense moment trigger?",
+        options: ["A sudden craving", "A permanent change in your mood"],
+        answer: 0, explain: "Stress can be a cue. Noticing it gives you a chance to choose a response.",
       },
       {
-        q: "Mood changes after quitting are usually…",
-        options: ["Permanent", "Temporary while your body adjusts"],
-        answer: 1,
-        explain: "They usually pass as your body adjusts to no nicotine.",
+        q: "What can happen to mood soon after quitting?",
+        options: ["It always improves immediately", "It stays the same for everyone", "You may temporarily feel more irritable"],
+        answer: 2, explain: "Mood can shift while your body adjusts to being without nicotine.",
       },
       {
-        q: "Which is on the list of healthy stress tools?",
-        options: ["More energy drinks", "Move your body", "Stay up later"],
-        answer: 1,
-        explain: "Moving your body helps. Cutting caffeine is on the list too.",
+        q: "Anxiety keeps getting in the way at school. Who could help?",
+        options: ["Nobody until the end of the year", "A health professional or a trusted adult"],
+        answer: 1, explain: "You can ask someone you trust to help you find support.",
       },
     ],
-    citations: [SRC.stress],
+    citations: [SRC.stress, SRC.withdrawal],
   },
   {
-    slug: "setbacks-arent-failure",
-    track: "vaping",
-    title: "A setback isn't failure",
-    emoji: "🔁",
+    slug: "setbacks-arent-failure", track: "vaping", art: 6, activity: "restart",
+    title: "Start again after a slip",
     cards: [
       {
-        title: "Normal, not the end",
-        body: "Setbacks are a normal part of quitting. Most people need more than one try to quit for good, and that's okay.",
+        title: "One hard afternoon",
+        body: "You went several days without vaping, then took a hit at a party. The thought “I’ve ruined everything” shows up. What would you tell a friend in that situation?",
       },
       {
-        title: "Learn, don't quit quitting",
-        body: "Use it as information: what triggered it, and what will you do differently next time? Then get back on track.",
+        title: "Replay the moment",
+        body: "Working out what led to the slip can help you change the next attempt. Who was there? What were you feeling? What had worked earlier in the week?",
       },
       {
-        title: "Nothing here gets wiped",
-        body: "Cloudbreak doesn't use streaks. It counts the days you show up, and resetting your quit day never erases your lessons, XP, or the days you've already done.",
+        title: "Keep what you learned",
+        body: "Pick one thing to try differently next time. You can start again today. In Cloudbreak, logging use restarts the day counter while your completed lessons, XP and earlier check-ins stay with you.",
       },
     ],
     quiz: [
       {
-        q: "According to Smokefree.gov, most people need ___ to quit for good.",
-        options: ["Exactly one try", "Multiple tries", "A prescription"],
-        answer: 1,
-        explain: "Multiple attempts are normal, and each one teaches you something.",
+        q: "What could help after a slip?",
+        options: ["Avoid thinking about it forever", "Wait for a perfect week", "Notice the cue and adjust your plan"],
+        answer: 2, explain: "A specific cue gives you something concrete to plan around.",
       },
       {
-        q: "After a setback, the best move is to…",
-        options: ["Give up, it's over", "Figure out what triggered it and restart", "Hide it from everyone"],
-        answer: 1,
-        explain: "Learn from it and get back on track.",
+        q: "What happens to completed Cloudbreak lessons after a use entry?",
+        options: ["They stay completed", "They disappear", "You lose the XP"],
+        answer: 0, explain: "Your day counter and your learning history are separate.",
       },
       {
-        q: "In Cloudbreak, resetting your quit day erases your progress.",
-        options: ["True", "False"],
-        answer: 1,
-        explain: "False. Your lessons, XP, and the days you showed up all stay. A setback doesn't delete anything.",
+        q: "What would you tell a friend who needed another attempt?",
+        options: ["“You only get one try.”", "“Let’s work out what might help next time.”"],
+        answer: 1, explain: "Setbacks happen. A supportive next step can help someone get back on track.",
       },
     ],
-    citations: [SRC.stickWithIt],
+    citations: [SRC.cravings, SRC.stickWithIt],
   },
   {
-    slug: "money-math",
-    track: "vaping",
-    title: "The money math",
-    emoji: "💸",
+    slug: "money-math", track: "vaping", art: 7, activity: "money",
+    title: "What could you save?",
     cards: [
       {
-        title: "Do the math",
-        body: "Add up what you spend on vapes in a week, then multiply by 52. That's your yearly vape bill.",
+        title: "A ticket for the summer",
+        body: "Suppose you want a $60 concert ticket. If you put aside $15 a week instead of spending it on vapes, how long would it take?",
       },
       {
-        title: "Make it real",
-        body: "Your dashboard tracks money saved since your quit day. Pick something you'd actually buy with it.",
+        title: "Work in weeks",
+        body: "Four weeks at $15 adds up to $60. For a full-year estimate, multiply the weekly amount by 52. That’s $780 in this example.",
       },
       {
-        title: "Not just money",
-        body: "The aerosol you inhale has chemicals that can harm your lungs and heart.",
+        title: "Make the goal yours",
+        body: "Pick a goal and try different amounts. The estimate assumes you set that money aside every week. Cloudbreak can estimate savings from your plan, but only you can move the money.",
       },
     ],
     quiz: [
       {
-        q: "To find your yearly vape spending, multiply your weekly spending by…",
-        options: ["12", "52", "365"],
-        answer: 1,
-        explain: "There are 52 weeks in a year.",
+        q: "What does $12 each week add up to in four weeks?",
+        options: ["$36", "$48", "$60"],
+        answer: 1, explain: "Four lots of $12 make $48.",
       },
       {
-        q: "If you spent $15 a week, how much is that a year?",
-        options: ["$180", "$780", "$5,475"],
-        answer: 1,
-        explain: "$15 × 52 = $780.",
+        q: "At $15 a week, what’s the estimate for 52 weeks?",
+        options: ["$180", "$520", "$780"],
+        answer: 2, explain: "$15 × 52 = $780.",
       },
       {
-        q: "Vape aerosol can harm your…",
-        options: ["Lungs and heart", "Nothing at all"],
-        answer: 0,
-        explain: "Smokefree Teen: it has chemicals that can harm your lungs and heart.",
+        q: "Does seeing estimated savings mean the money was transferred?",
+        options: ["No, I still have to put the money aside", "Yes, Cloudbreak moved it automatically"],
+        answer: 0, explain: "The estimate is a planning tool. Cloudbreak never moves your money.",
       },
     ],
     citations: [SRC.realityCheck],

@@ -38,7 +38,7 @@ export default async function CovePage() {
   );
   return (
     <Cove
-      lesson={next ? { slug: next.slug, title: next.title } : null}
+      lesson={next ? { slug: next.slug, title: next.title, art: next.art } : null}
       journal={user && today && goal ? {
         today, logs, cravings,
         item: quittingInfo(user.quitting).item,

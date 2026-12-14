@@ -100,7 +100,7 @@
   font-weight: 900;
 }
 .cove-links > * + * { border-top: 1px solid var(--color-line); }
-.cove-links span { flex: 1; line-height: 1.25; }
+.cove-links span:not([aria-hidden]) { flex: 1; line-height: 1.25; }
 .cove-links small { color: var(--color-sky-dark); display: block; margin-bottom: .25rem; }
 .cove-links svg { color: var(--color-ink-soft); }
 .cove-nav {

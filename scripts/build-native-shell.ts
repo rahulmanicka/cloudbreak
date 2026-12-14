@@ -5,6 +5,7 @@
 // Run: npm run native:shell   (also runs as part of npm run cap:sync)
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { buildSync } from "esbuild";
 import { LESSONS } from "../src/content/lessons";
 import { CRISIS_RESOURCES } from "../src/content/resources";
 import { LIVE_URL, START_PATH } from "../capacitor.config";
@@ -12,6 +13,18 @@ import { LIVE_URL, START_PATH } from "../capacitor.config";
 const OUT = join(process.cwd(), "native-shell");
 mkdirSync(OUT, { recursive: true });
 copyFileSync(join(process.cwd(), "public", "breaky", "calm.webp"), join(OUT, "breaky.webp"));
+
+// Keep the same practice components available without the Next server or a connection.
+for (const file of ["trail-0.webp", "trail-1.webp"]) {
+  copyFileSync(join(process.cwd(), "public", "lessons", file), join(OUT, file));
+}
+buildSync({
+  entryPoints: ["scripts/offline-practice.tsx"],
+  outfile: join(OUT, "practice.js"),
+  bundle: true, minify: true, jsx: "automatic", platform: "browser",
+  format: "iife", globalName: "Trail", define: { "process.env.NODE_ENV": '"production"' },
+});
+copyFileSync(join(process.cwd(), "src/app/(app)/learn/learn.css"), join(OUT, "learn.css"));
 
 const font = join(process.cwd(), "node_modules", "@fontsource-variable", "nunito");
 copyFileSync(join(font, "files", "nunito-latin-wght-normal.woff2"), join(OUT, "nunito.woff2"));
@@ -23,9 +36,9 @@ if (!tokens) throw new Error("Cloudbreak theme tokens are missing");
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// Only what the page needs: no emoji (design rule), no React-only visuals.
+// Include only the fields the offline course renders.
 const lessons = LESSONS.map((l) => ({
-  title: l.title,
+  title: l.title, art: l.art, activity: l.activity,
   cards: l.cards.map((c) => ({ title: c.title, body: c.body })),
   quiz: l.quiz,
   citations: l.citations.map((c) => ({ title: c.title, org: c.org, url: c.url })),
@@ -41,6 +54,8 @@ const offline = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cloudbreak (offline)</title>
+<link rel="stylesheet" href="learn.css">
+<script src="practice.js"></script>
 <style>
   @font-face { font-family: Nunito; font-weight: 200 1000; src: url("nunito.woff2") format("woff2"); }
   :root { ${tokens} }
@@ -53,7 +68,7 @@ const offline = `<!DOCTYPE html>
   h2 { font-size:1.25rem; margin:1.5rem 0 .75rem; }
   .muted { color:var(--color-ink-soft); }
   header,.top,.crisis { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
-  header { background:white; position:sticky; top:0; margin:0 -1rem 1.5rem; font-size:1.25rem; font-weight:900;
+  header { z-index:10; background:white; position:sticky; top:0; margin:0 -1rem 1.5rem; font-size:1.25rem; font-weight:900;
     padding:calc(.5rem + env(safe-area-inset-top)) 1rem .5rem; }
   header a { padding:.75rem 0; color:var(--color-coral-dark); font-size:.875rem; }
   .top img { width:4.5rem; }
@@ -77,6 +92,20 @@ const offline = `<!DOCTYPE html>
   .opt.right { border-color:var(--color-grass); background:var(--color-grass-soft); }
   .opt.wrong { border-color:var(--color-coral); background:var(--color-coral-soft); }
   .hidden { display:none; }
+  #player { min-height:calc(100dvh - 4rem - env(safe-area-inset-top)); }
+  #player button:focus-visible { outline: 3px solid var(--color-sky-dark); outline-offset:2px; }
+  .trail-practice { --text-base:1rem; --text-lg:1.125rem; --text-xl:1.25rem; --text-2xl:1.5rem; }
+  .trail-practice h2, .trail-practice p { margin:0; }
+  .trail-practice .space-y-2 > * + * { margin-top:.5rem; }
+  .trail-practice select { font:inherit; }
+  .trail-practice .block { display:block; }
+  .trail-practice .mx-auto { margin-inline:auto; }
+  .trail-practice input { height:2.75rem; accent-color:var(--color-sky-dark); }
+  .trail-practice .trail-link { padding:0; }
+  .activity-art { display:block; position:relative; overflow:hidden; }
+  .activity-art > span { position:absolute; top:50%; left:50%; min-width:100%; min-height:100%; aspect-ratio:1.5; transform:translate(-50%, -50%); }
+  .offline-cover { position:relative; width:100%; display:block; aspect-ratio:1.8; border-radius:var(--radius-control); overflow:hidden; margin-bottom:1rem; }
+  .offline-cover > span { position:absolute; inset:-10% 0 auto; height:120%; }
 </style>
 </head>
 <body>
@@ -143,11 +172,13 @@ LESSONS.forEach((l, i) => {
 function open(i) {
   const l = LESSONS[i]; let step = 0;
   list.classList.add("hidden"); player.classList.remove("hidden");
-  const steps = [...l.cards.map((c) => ({ card: c })), ...l.quiz.map((q) => ({ q })), { done: true }];
+  const steps = [...l.cards.map((c) => ({ card: c })), { practice: true }, ...l.quiz.map((q) => ({ q })), { done: true }];
   function render() {
+    Trail.clear();
     const s = steps[step];
     let h = '<button class="ghost" id="back">All lessons</button><p class="muted">Lesson ' + (i + 1) + " · " + (step + 1) + " of " + steps.length + "</p>";
-    if (s.card) h += '<div class="card"><h2 style="margin-top:0">' + esc(s.card.title) + "</h2><p>" + esc(s.card.body) + '</p></div><button class="primary" id="next">Next</button>';
+    if (s.card) h += '<div class="card">' + (step === 0 ? '<div id="cover"></div>' : '') + '<h2 style="margin-top:0">' + esc(s.card.title) + "</h2><p>" + esc(s.card.body) + '</p></div><button class="primary" id="next">Next</button>';
+    else if (s.practice) h += '<div class="card" id="practice"></div><button class="primary" id="next">Start quiz</button>';
     else if (s.q) {
       h += '<div class="card"><b>' + esc(s.q.q) + "</b>" + s.q.options.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(o) + "</button>").join("") + '<p id="why" class="muted"></p></div><button class="primary hidden" id="next">Next</button>';
     } else {
@@ -155,7 +186,10 @@ function open(i) {
         l.citations.map((c) => '<p><a href="' + esc(c.url) + '">' + esc(c.title) + "</a><br><span class=muted>" + esc(c.org) + "</span></p>").join("") + "</div>";
     }
     player.innerHTML = h; player.scrollIntoView({block: "start"});
-    document.getElementById("back").onclick = () => { player.classList.add("hidden"); list.classList.remove("hidden"); list.children[i].focus(); };
+    if (step === 0) Trail.cover(document.getElementById("cover"), l.art);
+    if (s.practice) Trail.practice(document.getElementById("practice"), l.activity, l.art);
+    document.getElementById("back").focus({preventScroll:true});
+    document.getElementById("back").onclick = () => { Trail.clear(); player.classList.add("hidden"); list.classList.remove("hidden"); list.children[i].focus(); };
     const next = document.getElementById("next"); if (next) next.onclick = () => { step++; render(); };
     player.querySelectorAll(".opt").forEach((btn) => btn.onclick = () => {
       const k = Number(btn.dataset.k); const right = k === s.q.answer;

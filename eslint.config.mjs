@@ -17,6 +17,8 @@ const eslintConfig = [
       ".next/**",
       "out/**",
       "build/**",
+      "native-shell/**",
+      "ios/App/App/public/**",
       "next-env.d.ts",
     ],
   },

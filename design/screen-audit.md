@@ -38,8 +38,18 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | Ride it out | Competing prompts and a running clock could distract from the breathing cue. | One dusk scene frames a ring timed to four seconds in and six seconds out. Six segments show elapsed breaths. The ring stays still with reduced motion. Sound is optional. |
 | My log | An empty calendar could suggest a new visitor had already missed check-ins. | Guests see how to start a plan. Account holders see only their own progress, log and calendar. |
 
+## Coast trail
+
+| Screen | What the review flagged | What changed |
+| --- | --- | --- |
+| Library | Repeated icons and long lists made chapters hard to distinguish. | Eight illustrated covers, one next lesson, full-text topic search and a distinct review state. |
+| Lesson | Every step looked like another reading card. | Begin with a school-day situation, explain the idea and give the activity its own screen. Keep Help, progress and an exit within reach. |
+| Practice | A generic prompt gave little chance to apply the idea. | Each chapter now has a different activity. All work by keyboard and touch. Practice choices and sample amounts stay in the exercise. |
+| Quiz and results | A sticky action could hide feedback on a short screen. | Scroll feedback into view, label the correct answer and let learners review missed questions. Separate practice, first completion, replay and retry states. |
+| Offline course | The previous bundle skipped the interactive part. | Bundle the shared exercises and illustrations. Local practice clearly explains that progress is unsaved. |
+
 ## Motion and evidence
 
 Frequent tab changes are immediate. Press feedback uses a 120 ms scale transition. The occasional coach dialog uses a 280 ms transform and opacity transition. Reduced motion removes movement and keeps the game playable. A breathing ring follows the timer cues and disappears with reduced motion. Capacitor handles haptics for timer actions, craving selections and saved milestones. Physical iPhone timing and native notification permissions still need device verification.
 
-The illustration in `public/bayside.webp` was generated for Cloudbreak with ChatGPT Image using the supplied layout references as direction. It was encoded as WebP for delivery. The existing mascot, lesson and avatar art came from this repository. No user totals, app ratings, sample testimonials or account activity were invented for the shipped pages.
+The illustration in `public/bayside.webp` was generated for Cloudbreak with ChatGPT Image using the supplied layout references as direction. It was encoded as WebP for delivery. The mascot and avatar art came from this repository. ChatGPT Image generated the eight Coast trail illustrations using Breaky and the Cove artwork as references. No user totals, app ratings, sample testimonials or account activity were invented for the shipped pages.

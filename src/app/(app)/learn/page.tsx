@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { LessonShelf } from "./LessonShelf";
 
-export default async function LearnPath() {
+export default async function LearnPath({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const fromCove = (await searchParams).from === "cove";
   const user = await currentUser();
   const completed = user
     ? await (await db())
@@ -16,9 +17,10 @@ export default async function LearnPath() {
   return (
     <LessonShelf
       signedIn={!!user}
-      lessons={LESSONS.map(({ slug, title, quiz, cards }, index) => ({
-        slug, title, number: index + 1, finished: done.has(slug), questions: quiz.length,
-        topics: cards.map(({ title }) => title).join(" "),
+      fromCove={fromCove}
+      lessons={LESSONS.map(({ slug, title, quiz, cards, art }, index) => ({
+        slug, title, art, number: index + 1, finished: done.has(slug), questions: quiz.length,
+        topics: cards.map(({ title, body }) => title + " " + body).join(" "),
       }))}
     />
   );

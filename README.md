@@ -10,6 +10,7 @@ Built by Rahul (Irvington High School, Fremont, CA) for the 2026 Congressional A
 This branch includes two working paths. See the [visual walkthrough](design/cove.md) and [screen audit](design/screen-audit.md). The public deployment may be running a different revision.
 
 - `/home` opens the redesigned app in an iPhone frame on desktop. The corner control expands the current screen.
+- `/learn` opens the illustrated Coast trail course with eight practice activities and 24 questions.
 - `/cove` opens the alternate surf concept. Try **Ride it out** for a minute of guided breathing with optional ocean sounds.
 
 ## What it does
