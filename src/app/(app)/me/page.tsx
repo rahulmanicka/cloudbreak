@@ -1,4 +1,4 @@
-import { ChevronRight, LogOut, GraduationCap, Gamepad2 } from "lucide-react";
+import { ChevronRight, LogOut, GraduationCap, Gamepad2, Map } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { logout } from "@/app/(auth)/actions";
@@ -64,6 +64,9 @@ export default async function Me() {
           </Link>
           <Link href="/play" className="flex min-h-16 items-center gap-3 font-black">
             <Gamepad2 className="text-sky-dark" /><span className="flex-1">Games & off-screen ideas</span><ChevronRight size={18} />
+          </Link>
+          <Link href="/cove?tour=1" className="flex min-h-16 items-center gap-3 font-black">
+            <Map className="text-sky-dark" /><span className="flex-1">Take the Cove tour</span><ChevronRight size={18} />
           </Link>
           <Link href="/school" className="flex min-h-16 items-center gap-3 font-black">
             <GraduationCap className="text-sky-dark" /><span className="flex-1">{user.schoolOffice ? "School dashboard" : "School completion code"}</span><ChevronRight size={18} />

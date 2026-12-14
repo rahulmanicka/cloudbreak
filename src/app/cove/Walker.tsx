@@ -26,7 +26,7 @@ export function Walker({ outfit, start, target, arrive, suggest }: {
   start: Cursor;
   target: Stop | null;
   arrive: (stop: Stop, cursor: Cursor) => void;
-  suggest: (button: HTMLButtonElement) => void;
+  suggest?: (button: HTMLButtonElement) => void;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const cursor = useRef(start);
@@ -71,8 +71,8 @@ export function Walker({ outfit, start, target, arrive, suggest }: {
   }, [target, arrive]);
 
   return <button className="islander" aria-label="Ask Breaky for a break idea" ref={button}
-    data-walking={!!target} disabled={!!target} style={{ transform: locate(start) }}
-    onClick={e => suggest(e.currentTarget)}>
+    data-walking={!!target} disabled={!!target || !suggest} inert={!suggest} style={{ transform: locate(start) }}
+    onClick={e => suggest?.(e.currentTarget)}>
     <span className="walking-feet" aria-hidden><i /><i /></span>
     <Image src={`/breaky/${outfit}.webp`} width={160} height={160} unoptimized priority alt=""
       style={{ "--costume": `polygon(0 0, 0 75%, ${edges[outfit]}, 100% 71%, 100% 0)` } as React.CSSProperties} />

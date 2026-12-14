@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { origin, planWalk, pointAt, trails, type Stop } from "../src/app/cove/trails";
+import { places } from "../src/app/cove/tour";
 
 const stops = Object.keys(trails) as Stop[];
 const walk = (stop: Stop) => planWalk(origin, stop, 390, 720);
+
+test("the tour covers every walking route once, ending at the tree", () => {
+  assert.deepEqual(places.map(p => p.key).sort(), [...stops].sort());
+  assert.equal(places.at(-1)?.key, "garden");
+  for (const place of places) {
+    const [x, y] = pointAt(walk(place.key).destination);
+    assert.ok(Math.abs(place.x - x) < 20 && Math.abs(place.y - y) < 16,
+      `Breaky should arrive inside the spotlight for ${place.name}`);
+  }
+});
 
 test("all destinations connect in both directions without jumping across forks", () => {
   for (const a of stops) for (const b of stops) {

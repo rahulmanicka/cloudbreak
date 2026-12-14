@@ -47,6 +47,7 @@ export default async function CovePage() {
   );
   return (
     <Cove
+      firstVisit={!!user && !user.coveTourSeen}
       saved={user?.cove ?? starter}
       earned={{ activities, lessons: LESSONS.filter(l => done.has(l.slug)).length }}
       checkins={checkinDays}

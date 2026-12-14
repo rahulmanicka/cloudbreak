@@ -71,6 +71,13 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | Garden | An isolated tree icon felt separate from the rest of the town. | Show four illustrated stages with the chosen Breaky. Label previews and explain each permanent town addition. |
 | Activity result | A new look was hard to find after a break. | Link directly to the earned outfit for a preview. The current outfit stays until the user saves. |
 
+## First signed-in visit
+
+| Screen | What got in the way | Change |
+| --- | --- | --- |
+| Cove tour | Six equally prominent labels made it hard to connect the text to one destination. | Keep the real map visible, light the current stop and let Breaky walk there. A single panel names the next stop and stays clear of the landmarks. |
+| Profile | A separate tutorial banner would compete with the postcard and account actions. | Put the replay link alongside the other Cove shortcuts. |
+
 ## Motion and evidence
 
 Frequent tab changes are immediate. Press feedback uses a 120 ms scale transition. The occasional coach dialog uses a 280 ms transform and opacity transition. Reduced motion removes movement and keeps the game playable. A breathing ring follows the timer cues and disappears with reduced motion. Capacitor handles haptics for timer actions, craving selections and saved milestones. Physical iPhone timing and native notification permissions still need device verification.

@@ -17,6 +17,10 @@ These screenshots use an isolated test account. The map, four new looks, cottage
 
 ### Make it yours
 
+The first time you reach the map while signed in, Breaky walks you through the six landmarks. Use the arrows or tap another landmark to jump ahead. Tap the highlighted place to visit it, or follow the tour to the Garden and choose **See my tree**. You can take a breathing break and return to the same stop.
+
+Cloudbreak remembers when you skip the tour, finish it or enter a highlighted place. This applies to existing accounts on their first visit after the update, too. To see it again, open **Profile → Take the Cove tour**. Guests explore freely.
+
 Start with two free looks and two rooms. Try basketball, music, drawing and the color hunt to earn the cap, headphones, beret and nightcap. The art studio opens after one lesson and the moonlit loft after four. Existing completions count. Guests can wear a free look in their browser tab. Signed-in choices are saved on the account. Your public postcard and school status stay separate.
 
 The garden grows once for each calendar day checked in, distinct lesson completed and distinct activity tried. It changes at one, four and ten steps. Both use answers and craving check-ins count. Gaps cost nothing. Check the [unlock rules](../src/content/cove.ts) and [tests](../scripts/cove.test.ts).

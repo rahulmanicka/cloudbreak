@@ -36,6 +36,54 @@
   isolation: isolate;
 }
 .town > img { pointer-events: none; user-select: none; }
+.island[data-touring=true] {
+  display: grid;
+  grid-template-rows: minmax(16rem, 1fr) auto;
+}
+.island[data-touring=true] .town { min-height: 0; }
+.tour-light { position: absolute; inset: 0; pointer-events: none; }
+.town:has(.tour-light) .landmark:not([aria-current],:focus-visible,:hover) span {
+  color: white;
+  background: var(--color-ink);
+}
+.town .landmark[aria-current=step] span {
+  transform: translateY(.75rem);
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+.tour-guide {
+  position: relative;
+  display: grid;
+  gap: .75rem;
+  margin-top: -1rem;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: 1rem 1.25rem .875rem;
+  background: white;
+}
+.tour-guide p {
+  min-height: 3lh;
+  line-height: 1.375;
+  text-wrap: pretty;
+}
+.tour-guide .wave-action { padding: .75rem; font-size: var(--text-base); }
+.tour-guide .circle-tool:hover { background: var(--color-sky-soft); }
+@container cove (height < 42rem) or (width < 22rem) {
+  .tour-guide { padding: .75rem 1rem; gap: .5rem; }
+  .tour-guide p { font-size: var(--text-sm); }
+  .tour-guide h2 { font-size: var(--text-lg); }
+  .island[data-touring=true] .islander { min-width: 0; width: min(20cqw, 17cqh); }
+}
+.tour-error {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  position: absolute;
+  inset: auto 1rem calc(var(--cove-nav) + .75rem);
+  padding: .75rem;
+  border-radius: var(--radius-control);
+  color: white;
+  background: var(--color-ink);
+}
 .landmark {
   position: absolute;
   display: grid;

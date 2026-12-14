@@ -8,6 +8,8 @@ import { useSearchParams } from "next/navigation";
 import { canWear, type Collection, type Look } from "@/content/cove";
 import { Island, type View } from "./Island";
 import { origin } from "./trails";
+import { places } from "./tour";
+import { dismissCoveTour } from "./actions";
 import { Cottage } from "./Cottage";
 import { Garden } from "./Garden";
 import { LessonArt } from "@/components/LessonArt";
@@ -30,7 +32,8 @@ type Journal = {
 
 const titles = { map: "The Cove", room: "Breaky’s cottage", garden: "Garden", today: "Today", log: "My log" };
 
-export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
+export function Cove({ journal, lesson, saved, earned, checkins, suggested, firstVisit }: {
+  firstVisit: boolean;
   saved: Look;
   earned: Collection;
   checkins: number;
@@ -43,6 +46,9 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
   const tab: View = view === "room" || view === "today" || view === "log" || view === "garden" ? view : "map";
   const [guest, setGuest] = useState<Look | null>(null);
   const [position, remember] = useState(origin);
+  const [step, setStep] = useState<number | null>(() => journal && (firstVisit || params.get("tour") === "1") ? 0 : null);
+  const touring = tab === "map" && step !== null;
+  const [saveError, setSaveError] = useState(false);
   const look = journal ? saved : guest ?? saved;
   useEffect(() => {
     if (journal) return;
@@ -79,19 +85,41 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
     setBreathing(view === "breath");
   }, [tab]);
 
+  const endTour = useCallback((openGarden = false) => {
+    setStep(null);
+    if (params.has("tour")) window.history.replaceState(null, "", "/cove");
+    if (openGarden) show("garden");
+    else haptic("tap");
+    if (firstVisit) dismissCoveTour().catch(() => setSaveError(true));
+  }, [firstVisit, params, show]);
+
+  useEffect(() => {
+    if (!touring || breathing) return;
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") endTour(); };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [touring, breathing, endTour]);
+
   return (
     <div className="cove" data-breathing={breathing}>
       <div hidden={breathing}>
         <header className={tab === "today" ? "cove-top" : "world-bar"} data-scrolled={scrolled}>
           {tab === "today" ? <button onClick={() => show("log")}><CalendarDays size={17} /> {date}</button> :
             <>
-              {tab === "map" ? <Link href={journal ? "/me" : "/login"}><UserRound size={18} /> {journal ? "Profile" : "Log in"}</Link> :
+              {touring ? <button onClick={() => endTour()}>{step === places.length - 1 ? "Done" : "Skip tour"}</button> :
+                tab === "map" ? <Link href={journal ? "/me" : "/login"}><UserRound size={18} /> {journal ? "Profile" : "Log in"}</Link> :
                 <button aria-label="Back to map" onClick={() => show("map")}><ArrowLeft size={21} /></button>}
-              <h1>{titles[tab]}</h1>
+              <h1>{touring ? "Cove tour" : titles[tab]}</h1>
             </>}
           <Link href="/help" aria-label="Get real help"><LifeBuoy size={18} /> Help</Link>
         </header>
-        {tab === "map" && !breathing && <Island position={position} remember={remember} look={look} signedIn={!!journal} suggested={suggested} lesson={lesson} earned={earned} checkins={checkins} visit={show} />}
+        {tab === "map" && !breathing && <Island position={position} remember={remember} look={look}
+          step={step} setStep={setStep} finish={endTour}
+          signedIn={!!journal} suggested={suggested} lesson={lesson} earned={earned} checkins={checkins} visit={show} />}
+        {saveError && <div role="status" className="tour-error">
+          Couldn’t save your choice. The tour may appear again.
+          <button className="min-h-11 px-2 font-bold" onClick={() => setSaveError(false)}>Dismiss</button>
+        </div>}
         {tab === "room" && <Cottage key={journal ? "member" : look.outfit + look.room} look={look} earned={earned} signedIn={!!journal} apply={apply} />}
         {tab === "garden" && <Garden look={look} signedIn={!!journal} earned={earned} checkins={checkins} visit={show} />}
 

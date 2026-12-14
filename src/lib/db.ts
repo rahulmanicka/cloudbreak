@@ -44,6 +44,7 @@ export interface UserDoc {
   xp: number;
   postcard?: string;
   cove?: import("@/content/cove").Look;
+  coveTourSeen?: boolean;
   schoolOffice?: string; // Provisioned separately for a specific staff account
   tz: string;
   isDemo?: boolean;

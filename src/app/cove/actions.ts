@@ -6,6 +6,12 @@ import { canWear, type Look } from "@/content/cove";
 import { db, users } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 
+export async function dismissCoveTour() {
+  const user = await requireUser();
+  await (await users()).updateOne({ _id: user._id }, { $set: { coveTourSeen: true } });
+  revalidatePath("/cove");
+}
+
 export async function saveLook(look: Look) {
   const user = await requireUser();
   const d = await db();
