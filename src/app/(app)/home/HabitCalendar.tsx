@@ -3,12 +3,13 @@
 import { ChevronLeft, ChevronRight, Minus, Check } from "lucide-react";
 import { Breaky } from "@/components/BreakyAvatar";
 import { choices } from "./cravings";
+import { recentWeeks } from "@/lib/progress";
 import { useState } from "react";
 
 const monthName = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 
-export function HabitCalendar({ logs, cravings = {}, today }: { logs: Record<string, boolean>; cravings?: Record<string, number>; today: string }) {
+export function HabitCalendar({ logs, cravings = {}, today, amounts }: { amounts: Record<string, boolean>; logs: Record<string, boolean>; cravings?: Record<string, number>; today: string }) {
   const [selected, setSelected] = useState(today);
   const [offset, setOffset] = useState(0);
   const [year, month] = today.split("-").map(Number);
@@ -20,10 +21,13 @@ export function HabitCalendar({ logs, cravings = {}, today }: { logs: Record<str
   const choice = choices[cravings[active] - 1];
   const free = keys.filter((k) => logs[k] === false).length;
   const used = keys.filter((k) => logs[k] === true).length;
-  const countUseDays = (start: number) =>
-    Array.from({ length: 7 }, (_, i) => logs[iso(new Date(Date.parse(today) - (start + i) * 86400000))]).filter(
-      (v) => v === true,
-    ).length;
+  const weeks = recentWeeks(today, logs);
+  function description() {
+    if (logs[active] === false) return "Nicotine-free";
+    if (logs[active] === undefined) return choice ? "No use log" : "No check-in";
+    if (amounts[active] === true) return "Used less than usual";
+    return amounts[active] === false ? "Used same or more" : "Used nicotine";
+  }
 
   return (
     <section className="card p-4" aria-label="Check-in calendar">
@@ -87,7 +91,7 @@ export function HabitCalendar({ logs, cravings = {}, today }: { logs: Record<str
       </div>
       <p className="mt-4 rounded-control bg-cloud p-3 text-center text-sm font-bold" role="status">
         {new Date(active).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
-        {" · "}{logs[active] === false ? "Nicotine-free" : logs[active] ? "Used nicotine" : choice ? "No use log" : "No check-in"}
+        {" · "}{description()}
         {choice && ` · Craving level ${choice.label.toLowerCase()}`}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm font-bold">
@@ -100,13 +104,29 @@ export function HabitCalendar({ logs, cravings = {}, today }: { logs: Record<str
           {used} used
         </span>
       </div>
-      <p className="mt-3 text-center text-sm text-ink-soft">
-        {offset === 0 && Object.keys(logs).length
-          ? `Use days · ${countUseDays(0)} in the last 7 days, ${countUseDays(7)} in the previous 7`
-          : free + used === 0
-            ? "No check-ins this month."
-            : `${free + used} ${free + used === 1 ? "check-in" : "check-ins"} this month`}
-      </p>
+      {offset === 0 && Object.keys(logs).length > 0 && (
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="font-black">Your last two weeks</h3>
+          {weeks.map((week, i) => {
+            const entries = week.filter(d => d.used !== null);
+            const count = entries.filter(d => d.used).length;
+            const less = entries.filter(d => d.used && amounts[d.day]).length;
+            return (
+              <div key={i} className="mt-3">
+                <div className="flex justify-between gap-2 text-sm font-bold">
+                  <span>{i ? "Previous 7 days" : "Last 7 days"}</span>
+                  <span>{entries.length ? `Used on ${count} of ${entries.length} logged` : "No entries"}</span>
+                </div>
+                {less > 0 && <p className="text-sm font-bold text-grass-dark">Less than usual on {less} {less === 1 ? "day" : "days"}</p>}
+                <div className="mt-1 flex gap-1" aria-hidden>
+                  {week.map(d => <div key={d.day} className={`h-2 flex-1 rounded-full ${d.used === null ? "bg-line" : d.used ? "bg-sun" : "bg-grass"}`} />)}
+                </div>
+              </div>
+            );
+          })}
+          <p className="mt-3 text-sm text-ink-soft">Gray days have no entry. Only days you log count.</p>
+        </div>
+      )}
     </section>
   );
 }

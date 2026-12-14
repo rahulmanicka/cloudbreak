@@ -4,7 +4,7 @@ import { Check, Phone } from "lucide-react";
 import { useState } from "react";
 import { CravingTimer } from "@/components/CravingTimer";
 import { Icon3D } from "@/components/BreakyAvatar";
-import { StormGame } from "./StormGame";
+import { ButtonLink } from "@/components/ui";
 
 // Coping steps paraphrased from Smokefree Teen, "Deal With Vape Cravings" (NCI).
 const STEPS = [
@@ -36,6 +36,7 @@ export default function SosPage() {
           <Phone size={22} aria-hidden="true" />
           <span className="font-extrabold">Talk to someone now · 988</span>
         </a>
+        <ButtonLink href="/play" tone="sun">Play a game or take an off-screen break</ButtonLink>
         <ul className="card divide-y divide-line px-4">
           {STEPS.map((s) =>
             "checkable" in s ? (
@@ -75,7 +76,6 @@ export default function SosPage() {
           )}
         </ul>
 
-        <StormGame />
         <p className="pb-4 text-xs text-ink-soft">
           Tips adapted from{" "}
           <a

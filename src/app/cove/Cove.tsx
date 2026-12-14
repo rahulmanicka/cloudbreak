@@ -16,6 +16,7 @@ type Journal = {
   today: string;
   item: string;
   cravings: Record<string, number>;
+  amounts: Record<string, boolean>;
   logs: Record<string, boolean>;
   plan: ComponentProps<typeof StatTiles>;
 };
@@ -63,6 +64,10 @@ export function Cove({ journal, lesson }: {
               <ArrowRight size={20} />
             </button>
             <div className="cove-links">
+              <Link href="/play?from=cove">
+                <Image src="/breaky/court.webp" width={50} height={50} className="size-12 rounded-control object-cover" alt="" />
+                <span><small>Take a break</small>Games & off-screen ideas</span><ChevronRight size={18} />
+              </Link>
               {journal ? (
                 <button onClick={() => show("log")}>
                   <Image src="/icons/calendar.webp" width={50} height={50} alt="" />
@@ -98,9 +103,9 @@ export function Cove({ journal, lesson }: {
             <div className="space-y-4">
               <div className="card p-5">
                 <StatTiles {...journal.plan} />
-                <DailyLog item={journal.item} used={journal.logs[journal.today] ?? null} />
+                <DailyLog less={journal.amounts[journal.today]} item={journal.item} used={journal.logs[journal.today] ?? null} />
               </div>
-              <HabitCalendar logs={journal.logs} cravings={journal.cravings} today={journal.today} />
+              <HabitCalendar amounts={journal.amounts} logs={journal.logs} cravings={journal.cravings} today={journal.today} />
               <Link className="wave-action btn-3d" href="/me">Profile and settings <ArrowRight size={18} /></Link>
             </div>
           ) : (

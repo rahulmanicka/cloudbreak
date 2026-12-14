@@ -1,4 +1,4 @@
-// A track is one habit. The lesson/streak engine is track-agnostic,
+// A track is one habit. The lesson engine is track-agnostic,
 // so supporting a new habit means adding content, not code.
 
 export interface Track {

@@ -34,7 +34,7 @@
   --radius-control: 1rem;
 }
 
-/* Shared illustration colors for Breaky's five sky stages and the SOS game. */
+/* Shared illustration colors for the games and breathing exercises. */
 @theme static {
   --color-sunlight: #ffe066;
   --color-storm: #4b5470;

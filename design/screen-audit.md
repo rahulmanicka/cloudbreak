@@ -9,7 +9,7 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | Log in | Password mistakes were hard to spot, and help was missing. | Added a password visibility control, added an in-form retry message when the account database is unavailable, and added a back control to Today alongside SOS and human help. |
 | Sign up | Repeated privacy copy and late validation made the form harder to finish. | Anchor the form below the park scene or beside it on large screens. Put username and password requirements next to each input. Preserve the selected age range and consent on errors. |
 | Quit plan | Users could select more interests than the server saved. | Show a live selection count, disable unselected interests at five, and allow deselection. Keep quit date and spending in the same form. |
-| Today | Tall colored tiles displaced check-in and showed zero while counting up. | A circular day counter shows progress toward the next milestone. The daily log supports edits and a separate five-level craving entry. The plan shows actual totals, setup guidance or a future quit date. A use entry restarts the day counter. Estimated savings exclude completed use days and keep earlier savings. Correcting today’s entry restores the prior count. |
+| Today | Tall colored tiles displaced check-in and showed zero while counting up. | A circular day counter shows progress toward the next milestone. The daily log supports edits and a separate five-level craving entry. The plan shows actual totals, setup guidance or a future quit date. Count confirmed days without use. The estimate follows the same rule. Offer an optional amount comparison after a use entry. |
 | Calendar | A static month and color-only marks made older entries hard to interpret. | Tap a day to read the saved craving level and use log. Previous, next and Today controls browse saved months. Shapes, labels, totals and a current-day outline distinguish the entries. |
 | Learn | A winding path made titles hard to scan and left labels outside the tap area. | Feature the next lesson and make the rest searchable by topic or title. Signed-in progress comes from completed lessons. Guests can practice without a fabricated progress count. |
 | Lesson and quiz | A decorative progress bar started partially full. Review attempts looked like new rewards. | Named steps, a previous reading step, selected answers, retry after a failed save and a distinct review result make the flow clearer. Guest practice shows the actual score without writing progress. |
@@ -20,8 +20,8 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | Thread and replies | Low-contrast controls and a report menu that could overflow made actions hard to use. | Larger targets, a wrapping report menu with Cancel, shared vote behavior and a clear board link. Held content stays behind moderation placeholders. |
 | SOS | Background tabs slowed the countdown. Some static tips looked like links. | A deadline-based timer supports pause, resume, reset and reload within the same tab. The timer gives breathing cues. Static tips lose chevrons. The call action sits before the game. |
 | Clear the Storm | Animated positions caused layout work and static targets could overlap. | Targets move using transforms. Reduced motion gives them fixed positions in a grid and clears the mascot from the play area. Keyboard play remains available. |
-| Profile and settings | Overlaid identity text lost contrast against the changing sky. | The username and level sit on white. Activity, calendar and settings have separate reading order. Canceling native sharing no longer copies a link. |
-| Shared sky | Generic labels and missing help distracted from the shared achievement. | Show the actual sky stage and day count with the brand and help link. Keep usernames, quit dates and check-ins private. |
+| Profile and settings | The weather stages made a new account look like it was failing. | Start in the sunny Cove. Let the user preview, earn and pin postcards, then show cumulative activity and settings. |
+| Shared postcard | Day counts on public links revealed more than the art needed. | Display the pinned illustration and title alone. Explain that the link follows the pin. |
 | Get real help | Repeated high-intensity cards and action labels that differed from link destinations. | Grouped resources by need, separated urgent support, and matched labels and icons to phone, text and web actions. |
 | Terms | Long sections were cramped in the simulated phone. | A centered reading column uses larger section headings and generous paragraph spacing. |
 | Privacy | Policy text and the contact information blended together. | The shared reading layout separates the contact line and wraps footer navigation at small widths. |
@@ -47,6 +47,18 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | Practice | A generic prompt gave little chance to apply the idea. | Each chapter now has a different activity. All work by keyboard and touch. Practice choices and sample amounts stay in the exercise. |
 | Quiz and results | A sticky action could hide feedback on a short screen. | Scroll feedback into view, label the correct answer and let learners review missed questions. Separate practice, first completion, replay and retry states. |
 | Offline course | The previous bundle skipped the interactive part. | Bundle the shared exercises and illustrations. Local practice clearly explains that progress is unsaved. |
+
+## Breaks and school
+
+| Screen | Flag | Change |
+| --- | --- | --- |
+| Today and My log | A use entry could erase visible progress. Missing days looked like abstinence. | Compare recorded use with actual entries for each week. State when use was lower. |
+| Breaks | Identical tiles gave games and longer activities the same weight. | Feature one idea with time and art. Keep both games visible and list the other choices. |
+| Pier Hoops | Timed input excluded some players. The initial court lacked the Cove’s detail. | Add manual aiming, reduced motion, a painted court and a five-shot finish with an off-screen option. |
+| Clear the Storm | Instructions missed the gesture. | Explain the tap action, show time and pop count, and offer a color hunt. |
+| Activity and reflection | A required photo could turn a break into homework. | Accept self-report, then offer a private preview after the postcard is earned. A related lesson follows a reflection question. |
+| School code | Entering a code could imply consent. | Name the school before opt-in. Show status, expiry and disconnect controls. |
+| Staff dashboard | Personal metrics would reveal more than completion requires. | Use a reference, expiry and status. Issue codes individually and allow either side to stop sharing. |
 
 ## Motion and evidence
 

@@ -47,6 +47,8 @@ export async function deleteAccount(_: ProfileState, form: FormData): Promise<Pr
   const id = user._id;
   const myPosts = await (await posts()).find({ authorId: id }).project({ _id: 1 }).toArray();
   await Promise.all([
+    d.collection("breaks").deleteMany({ userId: id }),
+    d.collection("schoolInvites").deleteMany({ $or: [{ student: id }, { issuer: id }] }),
     d.collection("checkins").deleteMany({ userId: id }),
     d.collection("lessonProgress").deleteMany({ userId: id }),
     d.collection("coachChats").deleteMany({ userId: id }),

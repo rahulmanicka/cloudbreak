@@ -3,7 +3,7 @@ import { AppBar } from "@/components/AppBar";
 import { BottomNav } from "@/components/BottomNav";
 import { Brand } from "@/components/Brand";
 import { Avatar } from "@/components/Avatar";
-import { Icon3D } from "@/components/BreakyAvatar";
+import { Star } from "lucide-react";
 import { FloatingBreaky } from "@/components/FloatingBreaky";
 import { HelpPill } from "@/components/HelpPill";
 import { currentUser } from "@/lib/session";
@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               href="/learn"
               className="xp-link flex min-h-11 items-center gap-1 whitespace-nowrap text-sm max-[359px]:text-xs"
             >
-              <Icon3D name="flame" size={24} className="hidden min-[360px]:block" /> {user.xp} XP
+              <Star aria-hidden size={18} className="hidden fill-sun text-sun-dark min-[360px]:block" /> {user.xp} XP
             </Link>
           )}
           <HelpPill />

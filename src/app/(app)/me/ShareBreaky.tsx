@@ -14,7 +14,7 @@ export function ShareBreaky() {
       onClick={() =>
         start(async () => {
           const url = `${window.location.origin}${await shareTree()}`;
-          const text = "My Breaky's sky is clearing";
+          const text = "A postcard from Breaky";
           try {
             if (navigator.share) {
               await navigator.share({ title: "My Breaky on Cloudbreak", text, url });
@@ -35,7 +35,7 @@ export function ShareBreaky() {
       className="btn-3d mt-3 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-black text-sky-dark"
     >
       {copied ? <Check size={16} /> : <Share2 size={16} />}
-      {copied ? "Link copied" : "Share my Breaky"}
+      {copied ? "Link copied" : "Share postcard"}
     </button>
   );
 }

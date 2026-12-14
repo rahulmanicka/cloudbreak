@@ -54,7 +54,7 @@ export function CravingCheck({ saved, fromCove }: { saved?: number | null; fromC
       </div>
       <div aria-live="polite" className="flex min-h-11 items-center justify-center rounded-control bg-cloud px-2 text-center text-sm font-bold text-ink-soft">
         {error ? "Couldn’t save. Tap a face to retry." : pending ? "Saving…" : choice ? (
-          <Link href={fromCove && choice.href.startsWith("/learn/") ? choice.href + "?from=cove" : choice.href} className="flex min-h-11 items-center gap-2 font-extrabold text-sky-dark">
+          <Link href={fromCove && choice.href !== "/sos" ? choice.href + "?from=cove" : choice.href} className="flex min-h-11 items-center gap-2 font-extrabold text-sky-dark">
             {choice.title} <ArrowRight size={18} />
           </Link>
         ) : guest ? "Private check-in. Tap for a suggestion." : "Tap a face to save it in today’s log."}

@@ -24,12 +24,6 @@ export async function db(): Promise<Db> {
 export type AgeBracket = "13-17" | "18+";
 export type Role = "user" | "helper" | "admin";
 
-export interface TrackProgress {
-  streakCurrent: number;
-  streakLongest: number;
-  lastActiveDay: string | null; // YYYY-MM-DD in the user's timezone
-}
-
 export interface UserDoc {
   _id: ObjectId;
   username: string;
@@ -48,7 +42,8 @@ export interface UserDoc {
   /** When they agreed to the Terms + community rules (required before posting). */
   acceptedTermsAt?: Date;
   xp: number;
-  tracks: Record<string, TrackProgress>;
+  postcard?: string;
+  schoolOffice?: string; // Provisioned separately for a specific staff account
   tz: string;
   isDemo?: boolean;
   createdAt: Date;

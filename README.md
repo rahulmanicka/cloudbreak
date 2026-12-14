@@ -11,11 +11,13 @@ This branch includes two working paths. See the [visual walkthrough](design/cove
 
 - `/home` opens the redesigned app in an iPhone frame on desktop. The corner control expands the current screen.
 - `/learn` opens the illustrated Coast trail course with eight practice activities and 24 questions.
+- `/play` opens two games and four off-screen activities. Pin a collected postcard in `/me`.
+- `/school` supports voluntary completion sharing. Read the [pilot notes](design/cove.md#school-pilot) before issuing codes.
 - `/cove` opens the alternate surf concept. Try **Ride it out** for a minute of guided breathing with optional ocean sounds.
 
 ## What it does
 - **Learn:** 8 short lessons with quizzes, XP, and a "days you showed up" week view (deliberately no streaks: a broken streak feels like failure, the opposite of what quitting needs). Every lesson cites its sources (CDC, NIDA, NCI Smokefree Teen, CA statutes).
-- **Track:** days vape-free and money saved. A relapse resets the quit day but **not** the learning streak.
+- **Track** counts days logged without use and estimates savings from those entries. A weekly view includes days with less use.
 - **SOS:** a 5-minute craving timer with coping steps and a one-tap 988 button.
 - **Community:** five public boards (Cravings, First week, Relapse, Wins, Talking to parents).
 - **Coach:** an AI check-in coach (Claude Haiku 5.5). It says it's an AI, runs moderation first, and keeps one conversation per day that the user can delete anytime (crisis and blocked messages are never stored verbatim).
@@ -23,7 +25,7 @@ This branch includes two working paths. See the [visual walkthrough](design/cove
 
 ## Safety design
 Minors + nicotine + strangers is the first thing anyone should worry about, so:
-- No DMs, photos, real names, emails, or locations. Usernames only, ages 13+.
+- No DMs, photo uploads, real names, emails, or locations. Usernames only, ages 13+.
 - **Every post and comment is moderated before it is visible** (`src/lib/moderation/`): normalize → rules → AI classifier → decision.
   Crisis content is never published; the writer is shown 988 and Crisis Text Line. The pipeline fails closed.
 - Report button on everything; 3 reports auto-hide an item; admin queue at `/admin/moderation`.

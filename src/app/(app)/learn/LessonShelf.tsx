@@ -95,6 +95,7 @@ export function LessonShelf({ lessons, signedIn, fromCove }: { lessons: Entry[];
           </li>
         ))}
       </ol>
+      {signedIn && <Link href="/school" className="mt-4 flex min-h-12 items-center justify-between font-bold text-sky-dark">School completion code <ChevronRight size={18} /></Link>}
     </div>
   );
 }

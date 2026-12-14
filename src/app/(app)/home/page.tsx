@@ -20,6 +20,14 @@ function NextSteps({ lesson }: { lesson: (typeof LESSONS)[number] | null }) {
     <section className="next-steps">
       <h2 className="mb-3 text-xl font-black">For you</h2>
       <div className="overflow-hidden rounded-card bg-white shadow-paper">
+        <Link href="/play" className="step-row group">
+          <Image src="/breaky/court.webp" width={80} height={64} alt="" className="size-16 rounded-control object-cover" />
+          <div className="flex-1">
+            <p className="text-sm font-extrabold text-sky-dark">Breaks with Breaky</p>
+            <h3 className="mt-1 text-lg font-black group-hover:underline">Games & off-screen ideas</h3>
+          </div>
+          <ChevronRight size={18} />
+        </Link>
         <Link href={lesson ? `/learn/${lesson.slug}` : "/learn"} className="step-row group">
           {lesson ? <LessonArt art={lesson.art} className="size-16 rounded-control" /> :
             <Image src="/breaky/cheer.webp" width={64} height={64} alt="" />}
@@ -78,11 +86,13 @@ export default async function Home() {
   const today = dayKey(new Date(), user.tz);
   const [progress, checkins] = await Promise.all([
     d.collection("lessonProgress").find({ userId: user._id }).project({ lessonSlug: 1 }).toArray(),
-    d.collection("checkins").find({ userId: user._id }).project({ day: 1, used: 1, level: 1 }).toArray(),
+    d.collection("checkins").find({ userId: user._id }).project({ day: 1, used: 1, less: 1, level: 1 }).toArray(),
   ]);
   const done = new Set(progress.map((p) => p.lessonSlug as string));
   const next = LESSONS.find((l) => !done.has(l.slug)) ?? null;
   const logs: Record<string, boolean> = {};
+  const amounts: Record<string, boolean> = {};
+  for (const c of checkins) if (c.used === true && typeof c.less === "boolean") amounts[c.day] = c.less;
   for (const c of checkins) if (typeof c.used === "boolean") logs[c.day as string] = c.used;
 
   const cravings: Record<string, number> = {};
@@ -101,9 +111,9 @@ export default async function Home() {
               days={days} until={until} freeLabel={q.free}
               savedCents={saved} weeklyCents={user.weeklySpendCents ?? 0}
             />
-            <DailyLog used={logs[today] ?? null} item={q.item} />
+            <DailyLog less={amounts[today]} used={logs[today] ?? null} item={q.item} />
           </div>
-          <HabitCalendar logs={logs} cravings={cravings} today={today} />
+          <HabitCalendar amounts={amounts} logs={logs} cravings={cravings} today={today} />
         </div>
         <div className="today-column">
           <div className="today-panel">

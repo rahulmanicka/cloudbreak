@@ -17,15 +17,17 @@ export default async function CovePage() {
   const today = user && dayKey(new Date(), user.tz);
   const cravings: Record<string, number> = {};
   const logs: Record<string, boolean> = {};
+  const amounts: Record<string, boolean> = {};
   const done = new Set<string>();
 
   if (user) {
     const d = await db();
     const [checkins, progress] = await Promise.all([
-      d.collection("checkins").find({ userId: user._id }).project({ day: 1, used: 1, level: 1 }).toArray(),
+      d.collection("checkins").find({ userId: user._id }).project({ day: 1, used: 1, less: 1, level: 1 }).toArray(),
       d.collection("lessonProgress").find({ userId: user._id }).project({ lessonSlug: 1 }).toArray(),
     ]);
-    for (const { day, level, used } of checkins) {
+    for (const { day, level, used, less } of checkins) {
+      if (used === true && typeof less === "boolean") amounts[day] = less;
       if (typeof level === "number") cravings[day] = level;
       if (typeof used === "boolean") logs[day] = used;
     }
@@ -40,7 +42,7 @@ export default async function CovePage() {
     <Cove
       lesson={next ? { slug: next.slug, title: next.title, art: next.art } : null}
       journal={user && today && goal ? {
-        today, logs, cravings,
+        today, logs, cravings, amounts,
         item: quittingInfo(user.quitting).item,
         plan: {
           days: goal.days, until: goal.until, savedCents: goal.saved,

@@ -48,7 +48,6 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
       ageBracket: age,
       role: "user",
       xp: 0,
-      tracks: {},
       tz,
       acceptedTermsAt: new Date(),
       createdAt: new Date(),

@@ -22,13 +22,13 @@ export function StatTiles({
   return (
     <section aria-label="Quit plan">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-xl font-black">Your progress</h2>
+        <h2 className="text-xl font-black">Total progress</h2>
         <Link href="/onboarding" className="flex min-h-11 items-center text-sm font-extrabold text-sky-dark hover:underline">
           {days === null ? "Set quit day" : "Edit plan"} <ChevronRight size={16} />
         </Link>
       </div>
       {days === null ? (
-        <p>Pick a quit day to start tracking your progress.</p>
+        <p>You can check in anytime. Set a quit day to see an estimate of your savings.</p>
       ) : until > 0 ? (
         <p>Your quit day is {until === 1 ? "tomorrow" : `in ${until} days`}.</p>
       ) : (
@@ -57,7 +57,7 @@ export function StatTiles({
                 <p className="text-xl font-black tabular-nums">
                   {(savedCents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 })}
                 </p>
-                <p className="text-xs text-ink-soft">${(weeklyCents / 700).toFixed(2)} per day</p>
+                <p className="text-xs text-ink-soft">${(weeklyCents / 700).toFixed(2)} per day without use</p>
               </div>
             )}
           </div>

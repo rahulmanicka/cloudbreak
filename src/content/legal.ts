@@ -4,7 +4,7 @@
 // Public support address. Shown on Help, Terms, Privacy and Profile. An alias on the mistio.app mailbox.
 export const CONTACT_EMAIL = "cloudbreak@mistio.app";
 
-export const LAST_UPDATED = "December 5, 2026";
+export const LAST_UPDATED = "December 14, 2026";
 
 export const COMMUNITY_RULES: { title: string; body: string }[] = [
   { title: "Be kind", body: "Everyone here is trying to quit. No insults, shaming, or piling on someone who slipped." },
@@ -56,7 +56,7 @@ export const PRIVACY: { title: string; body: string[] }[] = [
   {
     title: "The short version",
     body: [
-      "Cloudbreak doesn't ask for your real name, email, phone number, or photo. There are no ads, no tracking or analytics tools, and your data is never sold.",
+      "Cloudbreak doesn't ask for your real name, email, or phone number. Optional activity photos are previewed on your device and never uploaded to Cloudbreak. There are no ads, no tracking or analytics tools, and your data is never sold.",
     ],
   },
   {
@@ -64,7 +64,7 @@ export const PRIVACY: { title: string; body: string[] }[] = [
     body: [
       "Account: your username, a scrambled (hashed) password, your age range (13-17 or 18+), and your time zone.",
       "Your quit plan: what you're quitting, your quit day, optional weekly spending, and optional interests you pick.",
-      "Your progress: daily check-ins (whether you used that day), lessons finished, and XP.",
+      "Your progress: daily check-ins (whether you used and, optionally, whether you used less than usual), lessons finished, XP, activity types and dates, and your pinned postcard.",
       "Coach chats: your conversations with Breaky, saved by day so you can look back. Messages about being in crisis or that break the rules are not saved word for word.",
       "Community: your posts, replies, upvotes, reports, and who you've blocked.",
       "A login cookie that keeps you signed in. No other cookies.",
@@ -75,13 +75,14 @@ export const PRIVACY: { title: string; body: string[] }[] = [
     body: [
       "The app runs on Vercel and the data is stored in MongoDB Atlas (in the United States).",
       "Breaky's replies and the community safety check use Anthropic's Claude API. When you message Breaky or post, that text is sent to Anthropic to generate a reply or check it for safety. Anthropic doesn't use it to train its models.",
-      "Nothing is shared with anyone else, except if the law requires it.",
+      "School codes are optional. With your permission, the issuing staff account sees a random reference, whether you connected and whether you finished the course, including prior lessons. They may know who you are from the code they handed you. Disconnect in Profile to remove access. Codes expire after 30 days.",
+      "A shared postcard link shows your current Breaky illustration and place name. Anyone with the link can view it, including after you change the postcard.",
     ],
   },
   {
     title: "Your choices",
     body: [
-      "Delete any day of coach history in Coach. Change your username in your profile. Delete your account in your profile: this erases your check-ins, lessons, coach chats, votes, posts and replies right away.",
+      "Delete any day of coach history in Coach. Change your username in your profile. Delete your account in your profile: this erases your check-ins, lessons, activity records, school connections, coach chats, votes, posts and replies right away.",
       "Reports and moderation records are kept for safety review; they only hold account ids, not your username.",
     ],
   },

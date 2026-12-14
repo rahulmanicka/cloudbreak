@@ -324,7 +324,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: "Keep what you learned",
-        body: "Pick one thing to try differently next time. You can start again today. In Cloudbreak, logging use restarts the day counter while your completed lessons, XP and earlier check-ins stay with you.",
+        body: "Pick one thing to try differently next time. You can start again today. If you used less than usual, you can log that too. Your earlier days, completed lessons and XP stay with you.",
       },
     ],
     quiz: [
@@ -336,7 +336,7 @@ export const LESSONS: Lesson[] = [
       {
         q: "What happens to completed Cloudbreak lessons after a use entry?",
         options: ["They stay completed", "They disappear", "You lose the XP"],
-        answer: 0, explain: "Your day counter and your learning history are separate.",
+        answer: 0, explain: "A use entry never removes earlier days, lessons or XP.",
       },
       {
         q: "What would you tell a friend who needed another attempt?",

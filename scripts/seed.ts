@@ -73,7 +73,6 @@ async function main() {
       role: u.role,
       ...(u.role === "helper" ? { helperVerifiedAt: new Date() } : {}),
       xp: 0,
-      tracks: {},
       tz: "America/Los_Angeles",
       isDemo: true,
       createdAt: new Date(),

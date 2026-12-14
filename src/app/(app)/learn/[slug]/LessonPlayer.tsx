@@ -198,6 +198,7 @@ export function LessonPlayer({ lesson, number, practice, fromCove, nextLesson }:
               </details>
             )}
             <Sources lesson={lesson} />
+            <Link className="trail-link" href={`/play${suffix}`}>Try a break away from the screen <ArrowRight size={18} /></Link>
             {(practice || result) && nextLesson && (
               <Link href={`/learn/${nextLesson.slug}${suffix}`} className="mt-5 flex items-center gap-3 rounded-control bg-sky-soft p-4">
                 <span className="flex-1 font-black"><small className="block text-sky-dark">Next lesson</small>{nextLesson.title}</span>

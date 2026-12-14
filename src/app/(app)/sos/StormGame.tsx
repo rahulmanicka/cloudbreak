@@ -1,5 +1,6 @@
 "use client";
 
+import { haptic } from "@/lib/native";
 import { RotateCcw } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Breaky } from "@/components/BreakyAvatar";
@@ -97,6 +98,7 @@ export function StormGame() {
 
   function pop(id: number, el: HTMLElement) {
     if (phase !== "playing") return;
+    haptic(popped === CLOUD_COUNT - 1 ? "success" : "tap");
     // Where the cloud is right now (it's mid-drift), so the burst appears on the spot.
     const box = el.getBoundingClientRect();
     const p = panel.current?.getBoundingClientRect();
@@ -120,11 +122,11 @@ export function StormGame() {
       <div className="flex items-baseline justify-between gap-2 px-4 pb-2 pt-3">
         <div>
           <h2 className="text-xl font-black">Clear the storm</h2>
-          <p className="text-sm text-ink-soft">A quick distraction while the craving passes.</p>
+          <p className="text-sm text-ink-soft">Tap the clouds to let the sun through.</p>
         </div>
         {phase === "playing" && (
           <p className="shrink-0 text-right text-xs font-extrabold tabular-nums text-sky-dark" aria-live="polite">
-            {left}s
+            {popped} / {CLOUD_COUNT} · {left}s
           </p>
         )}
       </div>
@@ -217,7 +219,7 @@ export function StormGame() {
             {phase === "done" ? (
               <>
                 <p className="mt-1 text-xl font-black text-ink" data-storm-cleared aria-live="polite">
-                  Storm cleared. How&apos;s the craving now?
+                  {popped === CLOUD_COUNT ? "Clear skies!" : "Time’s up."} How do you feel?
                 </p>
                 <button
                   onClick={start}

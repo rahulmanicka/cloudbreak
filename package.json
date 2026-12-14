@@ -9,6 +9,7 @@
     "lint": "eslint",
     "eval": "tsx src/lib/moderation/eval/run.ts",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "school-office": "tsx --env-file=.env.local scripts/school-office.ts",
     "make-admin": "tsx --env-file=.env.local scripts/make-admin.ts",
     "native:shell": "tsx scripts/build-native-shell.ts",
     "cap:sync": "npm run native:shell && npx -y -p node@24 -c \"cap sync ios\""
