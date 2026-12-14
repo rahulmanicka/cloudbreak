@@ -1,0 +1,204 @@
+/* Use the actual surface inside the device frame, including its safe areas. */
+.cove { --bar-end: calc(var(--cove-top) + 3.25rem); }
+.cove .world-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--bar-end);
+  padding: var(--cove-top) .875rem 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  background: white;
+}
+.world-bar h1 { font-weight: 1000; font-size: clamp(1rem, 5.3cqw, 1.375rem); }
+.world-bar :is(button,a) {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-self: start;
+  font-size: var(--text-sm);
+  font-weight: 900;
+  gap: .375rem;
+}
+.world-bar > a:last-child { justify-self: end; color: var(--color-coral-dark); }
+.cove main:is(.island,.cove-subpage):not([hidden]) {
+  top: var(--bar-end);
+  scroll-padding-top: .5rem;
+}
+.cove main.cove-log { padding: 1rem; }
+.cove main.island:not([hidden]) { overflow-x: hidden; background: var(--color-sky); }
+.town {
+  position: relative;
+  container-type: size;
+  height: 100%;
+  min-height: 23rem;
+  isolation: isolate;
+}
+.town > img { pointer-events: none; user-select: none; }
+.landmark {
+  position: absolute;
+  display: grid;
+  width: 41%;
+  height: 22%;
+  place-items: end center;
+  transform: translate(-50%,-86%);
+  touch-action: manipulation;
+}
+.landmark span, .town-tip {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  padding: .32rem .75rem;
+  background: white;
+  font-size: clamp(.8125rem, 3.6cqw, 1rem);
+  line-height: 1.25;
+  font-weight: 1000;
+  box-shadow: 0 2px 0 rgb(20 27 52 / .22), 0 3px 12px rgb(20 27 52 / .2);
+}
+.landmark span { transition: transform 120ms var(--ease-press); }
+.landmark:is(:focus-visible,:hover) span { background: var(--color-ink); color: white; }
+.landmark:active span { transform: scale(.95); }
+.islander {
+  width: clamp(3.75rem, min(23cqw, 16cqh), 7.5rem);
+  aspect-ratio: 1;
+  position: absolute;
+  transform: translate(-50%,-85%);
+  filter: drop-shadow(0 4px 2px rgb(20 27 52 / .2));
+}
+.islander::before {
+  content: "";
+  position: absolute;
+  inset: 85% 17% 1%;
+  background: rgb(20 27 52 / .22);
+  border-radius: 50%;
+  z-index: -1;
+}
+.islander img { width: 100%; }
+.town-object { position: absolute; pointer-events: none; }
+.town-object.bike { width: 13%; left: 34%; top: 73%; }
+.town-object.monarch { width: 9%; left: 85%; top: 59%; }
+.town-object.boat { width: 10%; left: 42%; top: 16%; }
+.town-object.balloon { width: 12%; left: 57%; top: 2%; }
+.town-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 2.75%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96%;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+}
+.town-tip span { color: var(--color-sky-dark); font-size: var(--text-xs); }
+.place-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  background: rgb(20 27 52 / .2);
+}
+.place-sheet {
+  background: white;
+  padding: 1rem 1.25rem .75rem;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.circle-tool {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-cloud);
+}
+.cottage-preview {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  height: clamp(10rem, min(42cqh, 68cqw), 24rem);
+  isolation: isolate;
+}
+.cottage-preview > img:first-child { z-index: -2; }
+.cottage-preview > img:nth-child(2) {
+  display: block;
+  width: auto;
+  height: 72%;
+  position: absolute;
+  bottom: 10%;
+  filter: drop-shadow(0 4px 3px rgb(20 27 52 / .18));
+}
+.cottage-preview::after {
+  content: "";
+  position: absolute;
+  bottom: 10%;
+  width: 32%;
+  height: 7%;
+  z-index: -1;
+  background: rgb(20 27 52 / .25);
+  filter: blur(3px);
+  border-radius: 50%;
+}
+.cottage-preview .circle-tool { position: absolute; right: .875rem; bottom: .875rem; background: white; box-shadow: var(--shadow-lift); }
+.cottage-options { padding: 1rem; text-align: center; }
+.cottage-options fieldset { margin-bottom: 1.25rem; min-width: 0; }
+.cottage-options legend {
+  font-size: var(--text-lg);
+  font-weight: 1000;
+  text-align: left;
+  width: 100%;
+  margin-bottom: .625rem;
+}
+.cottage-options legend span { float: right; color: var(--color-ink-soft); font-size: var(--text-sm); padding-top: .25rem; }
+.cottage-options fieldset div { display: grid; gap: .375rem; grid-template-columns: repeat(6, 1fr); }
+.cottage-options fieldset .room-options { grid-template-columns: repeat(4, 1fr); gap: .625rem; }
+.cottage-options fieldset button {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 2.75rem;
+  border-radius: .875rem;
+  background: var(--color-cloud);
+  padding: .25rem;
+}
+.cottage-options fieldset .room-options button { aspect-ratio: 1.4; padding: 0; }
+.cottage-options fieldset img { width: 100%; height: 100%; border-radius: inherit; }
+.cottage-options fieldset [aria-pressed=true] { outline: 2px solid var(--color-sky-dark); outline-offset: 2px; background: var(--color-sky-soft); }
+.cottage-options fieldset svg {
+  position: absolute;
+  bottom: -.25rem;
+  right: -.15rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: .2rem;
+  background: white;
+  border-radius: 50%;
+  box-shadow: var(--shadow-paper);
+}
+.garden-growth {
+  background: var(--color-sky-soft);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  padding-bottom: 1.25rem;
+  text-align: center;
+}
+@container cove (width < 22rem) {
+  .cottage-options { padding-inline: .75rem; }
+  .cottage-options fieldset div { gap: .3rem; }
+  .town-tip span { display: none; }
+}
+@container cove (height < 34rem) {
+  .town-tip { min-height: 2.5rem; bottom: 1%; }
+  .landmark span { padding-block: .2rem; }
+}
+@container cove (height < 45rem) {
+  .cottage-preview { height: clamp(9rem, calc(100cqh - var(--cove-top) - var(--cove-bottom) - 26rem), 56cqw); }
+  .cottage-options { padding-block: .625rem; }
+  .cottage-options fieldset { margin-bottom: .875rem; }
+  .cottage-options legend { margin-bottom: .375rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .islander { transition: left 300ms var(--ease-press), top 300ms var(--ease-press); }
+}

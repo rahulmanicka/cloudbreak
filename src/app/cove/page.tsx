@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { starter } from "@/content/cove";
+import { suggestBreak } from "@/content/breaks";
 import { LESSONS } from "@/content/lessons";
 import { quittingInfo } from "@/content/quitting";
 import { db } from "@/lib/db";
@@ -19,13 +21,18 @@ export default async function CovePage() {
   const logs: Record<string, boolean> = {};
   const amounts: Record<string, boolean> = {};
   const done = new Set<string>();
+  let activities: string[] = [];
+  let checkinDays = 0;
 
   if (user) {
     const d = await db();
-    const [checkins, progress] = await Promise.all([
+    const [checkins, progress, collected] = await Promise.all([
       d.collection("checkins").find({ userId: user._id }).project({ day: 1, used: 1, less: 1, level: 1 }).toArray(),
       d.collection("lessonProgress").find({ userId: user._id }).project({ lessonSlug: 1 }).toArray(),
+      d.collection("breaks").distinct<string>("id", { userId: user._id }),
     ]);
+    activities = collected;
+    checkinDays = new Set(checkins.map(c => c.day)).size;
     for (const { day, level, used, less } of checkins) {
       if (used === true && typeof less === "boolean") amounts[day] = less;
       if (typeof level === "number") cravings[day] = level;
@@ -40,6 +47,10 @@ export default async function CovePage() {
   );
   return (
     <Cove
+      saved={user?.cove ?? starter}
+      earned={{ activities, lessons: LESSONS.filter(l => done.has(l.slug)).length }}
+      checkins={checkinDays}
+      suggested={suggestBreak(activities, user?.interests ?? []).id}
       lesson={next ? { slug: next.slug, title: next.title, art: next.art } : null}
       journal={user && today && goal ? {
         today, logs, cravings, amounts,

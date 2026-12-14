@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Gamepad2, Images } from "lucide-react";
 import { BREAKS, cover, postcard } from "@/content/breaks";
+import { outfitFor } from "@/content/cove";
 import { Button, ButtonLink } from "@/components/ui";
 import { haptic } from "@/lib/native";
 import { finishBreak } from "./actions";
@@ -14,10 +15,10 @@ import { StormGame } from "../sos/StormGame";
 
 type Screen = "menu" | "task" | "hoops" | "storm" | "finish";
 
-export function Play({ collected, signedIn, fromCove, start, direct }: {
-  collected: string[]; signedIn: boolean; fromCove: boolean; start: string; direct: boolean;
+export function Play({ collected, signedIn, fromCove, start, direct, hoops }: {
+  collected: string[]; signedIn: boolean; fromCove: boolean; start: string; direct: boolean; hoops: boolean;
 }) {
-  const [view, setView] = useState<Screen>(direct ? "task" : "menu");
+  const [view, setView] = useState<Screen>(hoops ? "hoops" : direct ? "task" : "menu");
   const [id, setId] = useState(start);
   const [earned, setEarned] = useState(collected);
   const [failed, setFailed] = useState(false);
@@ -107,6 +108,10 @@ export function Play({ collected, signedIn, fromCove, start, direct }: {
             <h2 className="text-2xl font-black">{card.place}</h2>
             <p>{card.reason}</p>
             <Link className="flex min-h-11 items-center gap-2 font-black text-sky-dark" href={`/learn/${card.lesson}${fromCove ? "?from=cove" : ""}`}>Explore the lesson <ArrowRight size={18} /></Link>
+            {signedIn && <ButtonLink href={`/cove?view=room&try=${outfitFor(id)?.id}`} tone="sun">
+              <Image src={`/breaky/${outfitFor(id)?.id}.webp`} alt="" width={40} height={40} />
+              Try on {outfitFor(id)?.name} <ArrowRight size={18} />
+            </ButtonLink>}
             {signedIn && <ButtonLink href="/me"><Images size={18} /> See my collection</ButtonLink>}
             <Photo />
             <Button tone="ghost" onClick={() => show("menu")}>Choose another break</Button>

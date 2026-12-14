@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Compass } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -59,6 +59,9 @@ function DayScene({ today }: { today?: string }) {
           weekday: "long", month: "long", day: "numeric", timeZone: "UTC",
         }) : <LocalDate />}
       </p>
+      <Link className="btn-3d mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink" href="/cove">
+        <Compass size={18} className="text-sky-dark" /> Explore the Cove
+      </Link>
     </div>
   );
 }

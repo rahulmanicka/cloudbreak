@@ -13,7 +13,7 @@ This branch includes two working paths. See the [visual walkthrough](design/cove
 - `/learn` opens the illustrated Coast trail course with eight practice activities and 24 questions.
 - `/play` opens two games and four off-screen activities. Pin a collected postcard in `/me`.
 - `/school` supports voluntary completion sharing. Read the [pilot notes](design/cove.md#school-pilot) before issuing codes.
-- `/cove` opens the alternate surf concept. Try **Ride it out** for a minute of guided breathing with optional ocean sounds.
+- `/cove` opens a six-stop illustrated map. Customize Breaky in the cottage, see the garden grow and tap the wave for guided breathing. Today also links to the map.
 
 ## What it does
 - **Learn:** 8 short lessons with quizzes, XP, and a "days you showed up" week view (deliberately no streaks: a broken streak feels like failure, the opposite of what quitting needs). Every lesson cites its sources (CDC, NIDA, NCI Smokefree Teen, CA statutes).

@@ -1,19 +1,38 @@
 # Cloudbreak · The Cove
 
-A person opening Cloudbreak during a craving may only have a minute between classes. At `/cove` the first decision is how strong the urge feels. The date opens the log. The yellow wave button starts a one-minute exercise from either screen.
+Open **Explore the Cove** on Today or visit `/cove`. All six destinations are available from day one. Tap Breaky for an off-screen idea based on your interests. The yellow wave button starts a one-minute breathing exercise from anywhere in the Cove.
+
+![The interactive map, Breaky’s cottage and the garden](cove-town.webp)
+
+These screenshots use an isolated test account. The map, four new looks, cottage interiors, town objects and tree growth stages were illustrated with ChatGPT Image using Cloudbreak’s mascot and coastal art. The map controls and collectible items are rendered separately.
+
+| Place | What to try |
+| --- | --- |
+| Lighthouse | Continue Coast trail or browse lessons. |
+| Boardwalk | Visit the community with an account or take a music break. |
+| Court | Shoot five baskets or choose a different game or activity. |
+| Beach | Breathe with the waves or open SOS. |
+| Cottage | Preview outfits and rooms. Shuffle unlocked combinations, undo or save. |
+| Garden | Preview four stages of the tree and see what adds each object to the map. |
+
+### Make it yours
+
+Start with two free looks and two rooms. Try basketball, music, drawing and the color hunt to earn the cap, headphones, beret and nightcap. The art studio opens after one lesson and the moonlit loft after four. Existing completions count. Guests can wear a free look in their browser tab. Signed-in choices are saved on the account. Your public postcard and school status stay separate.
+
+The garden grows once for each calendar day checked in, distinct lesson completed and distinct activity tried. It changes at one, four and ten steps. Both use answers and craving check-ins count. Gaps cost nothing. Check the [unlock rules](../src/content/cove.ts) and [tests](../scripts/cove.test.ts).
 
 ![The illustrated check-in, a breathing exercise at dusk and the daily log](cove-overview.webp)
 
-These are screenshots from the working app. The log uses an isolated test account. Day counts and estimated savings are computed from its quit plan.
+The earlier surf concept above is still available under Today, Breathe and My log. The tab bar has changed since this screenshot.
 
 ## Try the concept
 
 Use the local setup in the [README](../README.md). Start with a test database. The guest flow needs no account.
 
-1. Open `/cove`. Choose a face to see a suggestion. Guests can try this privately. Signed-in users save the choice in the same daily record as the main app.
+1. Open `/cove?view=today`. Choose a face to see a suggestion. Guests can try this privately. Signed-in users save the choice in the same daily record as the main app.
 2. Tap **Ride it out**. The sun goes down, Breaky takes a seat and the rest of the app gets out of the way. A ring guides six breaths. The speaker turns on locally synthesized surf sounds. Pause, resume or leave at any time.
 3. Open **My log** to see a saved plan, edit today's use entry or tap a previous day. Guests see a path to sign up or log in.
-4. Open `/home` for the full redesign. The Cove is a separate exploration of Today, breathing and My log. The lesson library is shared with the main app. Lessons opened from the Cove include a return link. SOS, setup and account links use the shared app screens.
+4. The back arrow on the map returns to `/home`. The lesson library, games, account, SOS and community use shared app screens.
 
 ## Coast trail
 

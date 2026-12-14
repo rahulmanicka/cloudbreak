@@ -16,6 +16,7 @@ export async function finishBreak(id: string) {
     .updateOne({ _id: `${userId}:${day}:${id}` }, { $setOnInsert: { userId, id, at } }, { upsert: true });
   revalidatePath("/me");
   revalidatePath("/play");
+  revalidatePath("/cove");
 }
 
 export async function pinPostcard(id: string) {

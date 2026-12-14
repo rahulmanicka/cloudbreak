@@ -1,5 +1,6 @@
 import { ChevronRight, LogOut, GraduationCap, Gamepad2 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { logout } from "@/app/(auth)/actions";
 import { Album } from "./Album";
 import { INTERESTS, cleanInterests } from "@/content/interests";
@@ -57,6 +58,10 @@ export default async function Me() {
           </div>
         </section>
         <div className="card divide-y divide-line px-4">
+          <Link href="/cove?view=room" className="flex min-h-16 items-center gap-3 font-black">
+            <Image alt="" src={`/breaky/${user.cove?.outfit ?? "wave"}.webp`} width={44} height={44} unoptimized />
+            <span className="flex-1">Customize Breaky</span><ChevronRight size={18} />
+          </Link>
           <Link href="/play" className="flex min-h-16 items-center gap-3 font-black">
             <Gamepad2 className="text-sky-dark" /><span className="flex-1">Games & off-screen ideas</span><ChevronRight size={18} />
           </Link>

@@ -43,6 +43,7 @@ export interface UserDoc {
   acceptedTermsAt?: Date;
   xp: number;
   postcard?: string;
+  cove?: import("@/content/cove").Look;
   schoolOffice?: string; // Provisioned separately for a specific staff account
   tz: string;
   isDemo?: boolean;

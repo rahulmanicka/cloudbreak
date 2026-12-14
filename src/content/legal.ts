@@ -64,7 +64,7 @@ export const PRIVACY: { title: string; body: string[] }[] = [
     body: [
       "Account: your username, a scrambled (hashed) password, your age range (13-17 or 18+), and your time zone.",
       "Your quit plan: what you're quitting, your quit day, optional weekly spending, and optional interests you pick.",
-      "Your progress: daily check-ins (whether you used and, optionally, whether you used less than usual), lessons finished, XP, activity types and dates, and your pinned postcard.",
+      "Your progress includes daily check-ins (whether you used and, optionally, whether you used less than usual), lessons finished, XP, activity types and dates, your pinned postcard and your chosen outfit and room. Guest looks stay in the current browser tab.",
       "Coach chats: your conversations with Breaky, saved by day so you can look back. Messages about being in crisis or that break the rules are not saved word for word.",
       "Community: your posts, replies, upvotes, reports, and who you've blocked.",
       "A login cookie that keeps you signed in. No other cookies.",

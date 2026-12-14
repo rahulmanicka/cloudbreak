@@ -60,6 +60,17 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | School code | Entering a code could imply consent. | Name the school before opt-in. Show status, expiry and disconnect controls. |
 | Staff dashboard | Personal metrics would reveal more than completion requires. | Use a reference, expiry and status. Issue codes individually and allow either side to stop sharing. |
 
+## Explore the Cove
+
+| Screen | Flag | Change |
+| --- | --- | --- |
+| Today and Profile | The map was accessible only by URL. | Add Explore the Cove to Today and Customize Breaky to Profile. Keep daily logging accessible at launch. |
+| Map | Small pins were hard to target and competed with the art. | Make each illustrated landmark and label a single button. Breaky moves toward the selected place when motion is allowed. |
+| Place details | A full screen of links hid the landmark. | Give each place a short action sheet with a close button, outside tap and Escape. Keep breathing and Help available. |
+| Cottage | Blank thumbnails appeared during image loading and short phones pushed Save below the tabs. | Load the small room files directly, compact the scene at shorter heights and distinguish previews from saved looks. Each locked item explains how to earn it. |
+| Garden | An isolated tree icon felt separate from the rest of the town. | Show four illustrated stages with the chosen Breaky. Label previews and explain each permanent town addition. |
+| Activity result | A new look was hard to find after a break. | Link directly to the earned outfit for a preview. The current outfit stays until the user saves. |
+
 ## Motion and evidence
 
 Frequent tab changes are immediate. Press feedback uses a 120 ms scale transition. The occasional coach dialog uses a 280 ms transform and opacity transition. Reduced motion removes movement and keeps the game playable. A breathing ring follows the timer cues and disappears with reduced motion. Capacitor handles haptics for timer actions, craving selections and saved milestones. Physical iPhone timing and native notification permissions still need device verification.

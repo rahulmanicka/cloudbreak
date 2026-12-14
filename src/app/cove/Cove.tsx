@@ -3,7 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ComponentProps } from "react";
-import { ArrowRight, BookOpen, CalendarDays, ChevronRight, House, LifeBuoy, UserRound, Waves } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Compass, House, LifeBuoy, Sun, Waves } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { canWear, type Collection, type Look } from "@/content/cove";
+import { Island, type View } from "./Island";
+import { Cottage } from "./Cottage";
+import { Garden } from "./Garden";
 import { LessonArt } from "@/components/LessonArt";
 import { haptic } from "@/lib/native";
 import { CravingCheck } from "../(app)/home/CravingCheck";
@@ -11,6 +16,7 @@ import { DailyLog } from "../(app)/home/DailyLog";
 import { HabitCalendar } from "../(app)/home/HabitCalendar";
 import { StatTiles } from "../(app)/home/StatTiles";
 import { Breath } from "./Breath";
+import "./world.css";
 
 type Journal = {
   today: string;
@@ -21,11 +27,35 @@ type Journal = {
   plan: ComponentProps<typeof StatTiles>;
 };
 
-export function Cove({ journal, lesson }: {
+const titles = { map: "The Cove", room: "Breaky’s cottage", garden: "Garden", today: "Today", log: "My log" };
+
+export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
+  saved: Look;
+  earned: Collection;
+  checkins: number;
+  suggested: string;
   journal: Journal | null;
   lesson: { title: string; slug: string; art: number } | null;
 }) {
-  const [tab, setTab] = useState<"today" | "log">("today");
+  const params = useSearchParams();
+  const view = params.get("view");
+  const tab: View = view === "room" || view === "today" || view === "log" || view === "garden" ? view : "map";
+  const [guest, setGuest] = useState<Look | null>(null);
+  const look = journal ? saved : guest ?? saved;
+  useEffect(() => {
+    if (journal) return;
+    try {
+      const value = JSON.parse(sessionStorage.getItem("cove-guest") ?? "null");
+      if (value && canWear(value, { activities: [], lessons: 0 })) setGuest(value);
+    } catch { /* The guest can still use the cottage with storage disabled. */ }
+  }, [journal]);
+  function apply(next: Look) {
+    if (params.has("try")) window.history.replaceState(null, "", "/cove?view=room");
+    if (!journal) {
+      setGuest(next);
+      try { sessionStorage.setItem("cove-guest", JSON.stringify(next)); } catch { /* In-memory only. */ }
+    }
+  }
   const [scrolled, setScrolled] = useState(false);
   const [breathing, setBreathing] = useState(false);
   const [date, setDate] = useState("");
@@ -39,19 +69,29 @@ export function Cove({ journal, lesson }: {
     return () => document.removeEventListener("visibilitychange", update);
   }, [today]);
 
-  function show(view: typeof tab | "breath") {
+  function show(view: View | "breath") {
     haptic("tap");
-    if (view !== "breath") setTab(view);
+    if (view !== "breath" && view !== tab) {
+      window.history.pushState(null, "", view === "map" ? "/cove" : "/cove?view=" + view);
+    }
     setBreathing(view === "breath");
   }
 
   return (
     <div className="cove" data-breathing={breathing}>
       <div hidden={breathing}>
-        <header className="cove-top" data-scrolled={scrolled}>
-          <button onClick={() => show("log")}><CalendarDays size={17} /> {date}</button>
+        <header className={tab === "today" ? "cove-top" : "world-bar"} data-scrolled={scrolled}>
+          {tab === "today" ? <button onClick={() => show("log")}><CalendarDays size={17} /> {date}</button> :
+            <>
+              {tab === "map" ? <Link href="/home" aria-label="Back to Cloudbreak"><ArrowLeft size={21} /></Link> :
+                <button aria-label="Back to map" onClick={() => show("map")}><ArrowLeft size={21} /></button>}
+              <h1>{titles[tab]}</h1>
+            </>}
           <Link href="/help" aria-label="Get real help"><LifeBuoy size={18} /> Help</Link>
         </header>
+        {tab === "map" && <Island look={look} signedIn={!!journal} suggested={suggested} lesson={lesson} earned={earned} checkins={checkins} visit={show} />}
+        {tab === "room" && <Cottage key={journal ? "member" : look.outfit + look.room} look={look} earned={earned} signedIn={!!journal} apply={apply} />}
+        {tab === "garden" && <Garden look={look} signedIn={!!journal} earned={earned} checkins={checkins} visit={show} />}
 
         <main hidden={tab !== "today"} onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 20)}>
           <div className="cove-surf" />
@@ -97,8 +137,7 @@ export function Cove({ journal, lesson }: {
           </div>
         </main>
 
-        <main hidden={tab !== "log"} className="cove-log">
-          <h1 className="mb-4 text-3xl font-black">My log</h1>
+        <main hidden={tab !== "log"} className="cove-log cove-subpage">
           {journal ? (
             <div className="space-y-4">
               <div className="card p-5">
@@ -120,11 +159,11 @@ export function Cove({ journal, lesson }: {
         </main>
 
         <nav className="cove-nav" aria-label="Cove">
-          <button aria-current={tab === "today" ? "page" : undefined} onClick={() => show("today")}><House />Today</button>
-          <button aria-current={tab === "log" ? "page" : undefined} onClick={() => show("log")}><CalendarDays />My log</button>
+          <button aria-current={tab === "map" ? "page" : undefined} onClick={() => show("map")}><Compass />Explore</button>
+          <button aria-current={tab === "today" ? "page" : undefined} onClick={() => show("today")}><Sun />Today</button>
           <button className="cove-wave" aria-label="Breathe" onClick={() => show("breath")}><Waves /></button>
-          <Link href="/learn?from=cove"><BookOpen />Learn</Link>
-          <Link href={journal ? "/me" : "/login"}><UserRound />{journal ? "Profile" : "Log in"}</Link>
+          <button aria-current={tab === "log" ? "page" : undefined} onClick={() => show("log")}><CalendarDays />My log</button>
+          <button aria-current={tab === "room" ? "page" : undefined} onClick={() => show("room")}><House />Cottage</button>
         </nav>
       </div>
       {breathing && <Breath close={() => show(tab)} />}
