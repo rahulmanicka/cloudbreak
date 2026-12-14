@@ -1,0 +1,169 @@
+/* Container queries follow the actual app width in either view. */
+.device-glass {
+  container: app / inline-size;
+}
+.device-status, .device-indicator, .device-toggle {
+  display: none;
+}
+
+@media (min-width: 48rem) and (min-height: 30rem) {
+  .device-toggle {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 2.875rem;
+    height: 2.875rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    background: white;
+    box-shadow: var(--shadow-lift);
+    z-index: 30;
+  }
+  .device-toggle:hover { background: var(--color-sky-soft); }
+  .device-stage[data-framed="true"] {
+    --bezel: 10px;
+    --top: 48px;
+    --bottom: 20px;
+    --rim: 58px;
+    --metal: linear-gradient(110deg, var(--color-muted), var(--color-ink) 9%, var(--color-haze) 24%, var(--color-ink) 42%, var(--color-ink) 68%, var(--color-haze) 90%, var(--color-ink));
+    --hardware: #090a0d;
+    --device-height: min(896px, 100dvh - clamp(36px, 6dvh, 76px));
+    --app-height: calc(var(--device-height) - 2 * var(--bezel) - var(--bottom));
+    display: grid;
+    place-items: center;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--color-sky) url("/bayside.webp") center center / cover no-repeat;
+  }
+  [data-framed="true"] .device-case {
+    position: relative;
+    width: clamp(392px, 48dvh, 426px);
+    height: var(--device-height);
+    padding: var(--bezel);
+    border-radius: var(--rim);
+    background: var(--hardware);
+    box-shadow:
+      0 0 0 1px var(--hardware),
+      0 0 0 3px var(--color-ink-soft),
+      0 0 0 4px var(--hardware),
+      0 22px 55px -12px rgb(20 27 52 / .5),
+      inset 0 0 0 1px rgb(255 255 255 / .28);
+  }
+  [data-framed="true"] .device-case::before,
+  [data-framed="true"] .device-case::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    background: var(--metal);
+    border-radius: 2px;
+    z-index: -1;
+  }
+  [data-framed="true"] .device-case { isolation: isolate; }
+  [data-framed="true"] .device-case::before {
+    top: 24%;
+    left: -6px;
+    height: 7%;
+    box-shadow: 0 -62px 0 -1px var(--color-ink), 0 74px 0 var(--color-ink);
+  }
+  [data-framed="true"] .device-case::after {
+    top: 29%;
+    right: -6px;
+    height: 11%;
+  }
+  [data-framed="true"] .device-glass {
+    /* Keep fixed app controls attached to the glass, outside the scrollport. */
+    position: relative;
+    transform: translateZ(0);
+    border-radius: calc(var(--rim) - var(--bezel));
+    background: white;
+    overflow: hidden;
+    height: 100%;
+  }
+  [data-framed="true"] .device-status {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--top);
+    padding-inline: 2.5rem 1.875rem;
+    font: 700 16px/1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--hardware);
+    background: white;
+    pointer-events: none;
+    user-select: none;
+  }
+  [data-framed="true"] .device-camera {
+    position: absolute;
+    inset: 9px auto auto 50%;
+    transform: translateX(-50%);
+    width: 29%;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--hardware);
+  }
+  [data-framed="true"] .device-camera::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 60% 37%, var(--color-storm), var(--color-ink) 23%, var(--hardware) 65%);
+  }
+  [data-framed="true"] .device-signal { display: flex; gap: 5px; align-items: center; }
+  [data-framed="true"] .device-indicator {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: auto 0 0;
+    background: white;
+    height: var(--bottom);
+    pointer-events: none;
+    z-index: 40;
+  }
+  [data-framed="true"] .device-indicator::after {
+    content: "";
+    width: 34%;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--hardware);
+  }
+  [data-framed="true"] .device-screen {
+    height: var(--app-height);
+    padding-top: var(--top);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scroll-padding-block: 7rem;
+    background: var(--color-cloud);
+  }
+  [data-framed="true"] .device-screen::-webkit-scrollbar { display: none; }
+  [data-framed="true"] .min-h-app,
+  [data-framed="true"] .account-screen { min-height: calc(var(--app-height) - var(--top)); }
+  [data-framed="true"] .app-content { display: flow-root; }
+  [data-framed="true"] .app-nav { bottom: var(--bottom); }
+  [data-framed="true"] .app-nav ul { flex-direction: row; gap: 0; }
+  [data-framed="true"] .workspace > :not(:last-child) { margin-bottom: 1.25rem; }
+  [data-framed="true"] .coach-shortcut,
+  [data-framed="true"] .profile-name { display: none; }
+  [data-framed="true"] .device-glass:has(.today-view):has(.app-bar[data-scrolled="false"]) .device-status {
+    background: transparent;
+  }
+  [data-framed="true"] .day-view {
+    margin-top: calc(-1 * var(--top));
+    height: clamp(255px, 36dvh, 325px);
+    padding-top: calc(var(--top) + clamp(66px, 9dvh, 90px));
+    background-size: 240% auto;
+    background-position: center 59%;
+  }
+  [data-framed="true"] .account-scene {
+    background-size: 220% auto;
+    background-position: center 68%;
+  }
+}

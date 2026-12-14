@@ -22,11 +22,11 @@ export function skyStage(daysShownUp: number) {
 }
 
 const SKY_BG = [
-  "linear-gradient(180deg, #6b7590 0%, #a3abbd 100%)",
-  "linear-gradient(180deg, #8fa3bd 0%, #cfdbe8 100%)",
-  "linear-gradient(180deg, #7cc8f8 0%, #dff2ff 100%)",
-  "linear-gradient(180deg, #1cb0f6 0%, #bfe8ff 100%)",
-  "linear-gradient(180deg, #1cb0f6 0%, #c9f0ff 100%)",
+  "linear-gradient(180deg, var(--color-rain) 0%, var(--color-muted) 100%)",
+  "linear-gradient(180deg, var(--color-cloudy) 0%, var(--color-mist) 100%)",
+  "linear-gradient(180deg, var(--color-sky) 0%, var(--color-morning) 100%)",
+  "linear-gradient(180deg, var(--color-brand) 0%, var(--color-noon) 100%)",
+  "linear-gradient(180deg, var(--color-brand) 0%, var(--color-clear) 100%)",
 ];
 
 // Storm clouds: each stage removes one, and the rest lighten.
@@ -41,7 +41,16 @@ function Rain() {
   return (
     <svg className="absolute inset-0 h-full w-full opacity-50" aria-hidden="true">
       {Array.from({ length: 18 }, (_, i) => (
-        <line key={i} x1={`${(i * 37) % 100}%`} y1={50 + ((i * 53) % 120)} x2={`${((i * 37) % 100) - 1.5}%`} y2={66 + ((i * 53) % 120)} stroke="#dfe6f2" strokeWidth="2" strokeLinecap="round" />
+        <line
+          key={i}
+          x1={`${(i * 37) % 100}%`}
+          y1={50 + ((i * 53) % 120)}
+          x2={`${((i * 37) % 100) - 1.5}%`}
+          y2={66 + ((i * 53) % 120)}
+          stroke="var(--color-raindrop)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
       ))}
     </svg>
   );
@@ -56,11 +65,24 @@ function Cloud({ w, fill }: { w: number; fill: string }) {
 }
 
 function Rainbow() {
-  const bands = ["#f2545b", "#ffb020", "#ffe066", "#10b39b", "#1cb0f6", "#8b7cf6"];
+  const bands = [
+    "var(--color-coral)",
+    "var(--color-sun)",
+    "var(--color-sunlight)",
+    "var(--color-grass)",
+    "var(--color-brand)",
+    "var(--color-violet)",
+  ];
   return (
     <svg viewBox="0 0 200 100" className="absolute inset-x-0 top-6 mx-auto w-[90%] opacity-80" aria-hidden="true">
       {bands.map((c, i) => (
-        <path key={c} d={`M${10 + i * 7} 100a${90 - i * 7} ${90 - i * 7} 0 0 1 ${180 - i * 14} 0`} fill="none" stroke={c} strokeWidth="7" />
+        <path
+          key={c}
+          d={`M${10 + i * 7} 100a${90 - i * 7} ${90 - i * 7} 0 0 1 ${180 - i * 14} 0`}
+          fill="none"
+          stroke={c}
+          strokeWidth="7"
+        />
       ))}
     </svg>
   );
@@ -80,9 +102,11 @@ export function SkyScene({
   breakySize?: number;
 }) {
   const cloudsLeft = CLOUDS.length - index;
-  const cloudFill = ["#4b5470", "#7d8aa3", "#c4d0de", "#ffffff"][Math.min(index, 3)];
+  const cloudFill = ["var(--color-storm)", "var(--color-overcast)", "var(--color-fog)", "var(--color-white)"][
+    Math.min(index, 3)
+  ];
   return (
-    <div className="relative overflow-hidden transition-[background] duration-700" style={{ background: SKY_BG[index], height }}>
+    <div className="relative overflow-hidden " style={{ background: SKY_BG[index], height }}>
       {index === 0 && <Rain />}
       {index >= 4 && <Rainbow />}
       {index >= 2 && (
@@ -93,24 +117,23 @@ export function SkyScene({
             height: 64,
             right: index >= 3 ? 22 : 54,
             top: index >= 3 ? 16 : 34,
-            background: "radial-gradient(circle, #ffe066 55%, #ffb020 100%)",
-            boxShadow: "0 0 40px 14px rgb(255 214 102 / 0.55)",
+            background: "radial-gradient(circle, var(--color-sunlight) 55%, var(--color-sun) 100%)",
           }}
           aria-hidden="true"
         />
       )}
       {CLOUDS.slice(0, cloudsLeft).map((c, i) => (
-        <div key={i} className="cb-drift absolute" style={{ left: `${c.x}%`, top: c.y, animationDelay: `${i * -2.3}s` }}>
+        <div key={i} className="absolute" style={{ left: `${c.x}%`, top: c.y }}>
           <Cloud w={c.w} fill={cloudFill} />
         </div>
       ))}
       {/* Puffy white clouds once the storm has passed */}
       {index >= 3 && (
-        <div className="cb-drift absolute left-[6%] top-10 opacity-90">
-          <Cloud w={90} fill="#ffffff" />
+        <div className="absolute left-[6%] top-10 opacity-90">
+          <Cloud w={90} fill="var(--color-white)" />
         </div>
       )}
-      <div className="cb-bob absolute inset-x-0 flex justify-center" style={{ bottom: lift }}>
+      <div className="absolute inset-x-0 flex justify-center" style={{ bottom: lift }}>
         <Breaky key={pose} size={breakySize} pose={pose} className="cb-grow mix-blend-normal! drop-shadow-lg" />
       </div>
     </div>

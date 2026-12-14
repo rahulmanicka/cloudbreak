@@ -7,7 +7,13 @@ const g = globalThis as unknown as { _mongo?: Promise<MongoClient> };
 function client(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set");
-  g._mongo ??= new MongoClient(uri, { maxPoolSize: 5 }).connect();
+  // A failed DNS lookup must not poison this process for all future requests.
+  g._mongo ??= new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 })
+    .connect()
+    .catch((error) => {
+      g._mongo = undefined;
+      throw error;
+    });
   return g._mongo;
 }
 

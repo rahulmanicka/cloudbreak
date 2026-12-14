@@ -14,14 +14,14 @@ export function ShareBreaky() {
       onClick={() =>
         start(async () => {
           const url = `${window.location.origin}${await shareTree()}`;
-          const text = "My Breaky's sky is clearing ☀️";
+          const text = "My Breaky's sky is clearing";
           try {
             if (navigator.share) {
               await navigator.share({ title: "My Breaky on Cloudbreak", text, url });
               return;
             }
-          } catch {
-            // user cancelled the share sheet; fall back to copying
+          } catch (error) {
+            if (error instanceof DOMException && error.name === "AbortError") return;
           }
           try {
             await navigator.clipboard.writeText(url);

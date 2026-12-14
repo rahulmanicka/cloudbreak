@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowBigUp, Ban, Flag, MessageCircle } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { blockUser, report, upvote } from "./actions";
 
@@ -8,43 +9,40 @@ export function ItemActions({
   type,
   id,
   upvotes,
+  voted,
   commentCount,
   href,
   author,
 }: {
   type: "post" | "comment";
   id: string;
-  upvotes?: number; // omit when the card shows a VoteColumn
+  upvotes: number;
+  voted: boolean;
   commentCount?: number;
   href?: string;
   /** The author, so the viewer can block them. Omit on your own posts. */
   author?: { id: string; name: string };
 }) {
-  const [, start] = useTransition();
-  const [voted, setVoted] = useState(false);
+  const [pending, start] = useTransition();
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
   const [blocking, setBlocking] = useState(false);
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-ink-soft">
-      {upvotes !== undefined && (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 [&_button]:min-h-11 [&_a]:min-h-11 text-sm font-semibold text-ink-soft">
       <button
         aria-label="Upvote"
-        disabled={voted}
-        onClick={() => {
-          setVoted(true);
-          start(() => upvote(type, id));
-        }}
-        className={`flex items-center gap-1 ${voted ? "text-sky-dark" : "hover:text-sky-dark"}`}
+        aria-pressed={voted}
+        disabled={voted || pending}
+        onClick={() => start(() => upvote(type, id))}
+        className={`flex min-w-11 items-center gap-1 ${voted ? "text-sky-dark" : "hover:text-sky-dark"}`}
       >
-        <ArrowBigUp size={20} fill={voted ? "currentColor" : "none"} aria-hidden="true" /> {upvotes + (voted ? 1 : 0)}
+        <ArrowBigUp size={20} fill={voted ? "currentColor" : "none"} aria-hidden="true" /> {upvotes}
       </button>
-      )}
       {commentCount !== undefined && href && (
-        <a href={href} className="flex items-center gap-1 hover:text-sky-dark">
+        <Link href={href} className="flex items-center gap-1 hover:text-sky-dark">
           <MessageCircle size={18} aria-hidden="true" /> {commentCount} {commentCount === 1 ? "reply" : "replies"}
-        </a>
+        </Link>
       )}
       <span className="flex-1" />
       {blocking && author ? (
@@ -52,7 +50,7 @@ export function ItemActions({
           <span className="mr-auto font-bold text-ink">Block {author.name}? You won&apos;t see their posts.</span>
           <button
             onClick={() => start(() => blockUser(author.id))}
-            className="rounded-full bg-coral px-2 py-0.5 font-bold text-white"
+            className="rounded-full bg-coral-dark px-2 py-0.5 font-bold text-white"
           >
             Block
           </button>
@@ -61,15 +59,21 @@ export function ItemActions({
           </button>
         </span>
       ) : reported ? (
-        <span className="text-xs text-muted">Reported. Thanks.</span>
+        <span className="text-xs text-ink-soft">Reported. Thanks.</span>
       ) : reporting ? (
-        <span className="flex gap-1">
+        <span className="flex basis-full flex-wrap items-center gap-2">
+          <button onClick={() => setReporting(false)} className="px-2 text-sm text-sky-dark">
+            Cancel
+          </button>
           {["Personal info", "Selling", "Mean", "Worried about them"].map((r) => (
             <button
               key={r}
+              disabled={pending}
               onClick={() => {
-                setReported(true);
-                start(() => report(type, id, r));
+                start(async () => {
+                  await report(type, id, r);
+                  setReported(true);
+                });
               }}
               className="rounded-full bg-cloud px-2 py-0.5 text-xs"
             >
@@ -79,11 +83,19 @@ export function ItemActions({
         </span>
       ) : (
         <span className="flex items-center gap-3">
-          <button onClick={() => setReporting(true)} className="flex items-center gap-1 text-xs text-muted hover:text-coral" aria-label="Report">
+          <button
+            onClick={() => setReporting(true)}
+            className="flex items-center gap-1 text-xs text-ink-soft hover:text-coral-dark"
+            aria-label="Report"
+          >
             <Flag size={14} aria-hidden="true" /> Report
           </button>
           {author && (
-            <button onClick={() => setBlocking(true)} className="flex items-center gap-1 text-xs text-muted hover:text-coral" aria-label={`Block ${author.name}`}>
+            <button
+              onClick={() => setBlocking(true)}
+              className="flex items-center gap-1 text-xs text-ink-soft hover:text-coral-dark"
+              aria-label={`Block ${author.name}`}
+            >
               <Ban size={14} aria-hidden="true" /> Block
             </button>
           )}

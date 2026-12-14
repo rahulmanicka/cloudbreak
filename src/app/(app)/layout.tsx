@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { AppBar } from "@/components/AppBar";
 import { BottomNav } from "@/components/BottomNav";
-import { BreakyAvatar, Icon3D } from "@/components/BreakyAvatar";
+import { Brand } from "@/components/Brand";
+import { Avatar } from "@/components/Avatar";
+import { Icon3D } from "@/components/BreakyAvatar";
 import { FloatingBreaky } from "@/components/FloatingBreaky";
 import { HelpPill } from "@/components/HelpPill";
 import { currentUser } from "@/lib/session";
@@ -9,32 +12,39 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser().catch(() => null);
-
   return (
-    <div className="min-h-app bg-[#fbfcff] pb-24">
-      <header className="sticky top-0 z-10 bg-[#fbfcff]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
-          <Link href={user ? "/home" : "/"} className="shrink-0 text-2xl font-black tracking-tight text-brand">
-            cloudbreak
-          </Link>
-          <div className="flex items-center gap-2 font-extrabold">
-            {user && (
-              <span title="XP" className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-sun-soft py-0.5 pl-0.5 pr-2.5 text-sm font-black text-sun-dark">
-                <Icon3D name="flame" size={24} /> {user.xp} XP
-              </span>
-            )}
-            <HelpPill />
-            {user && (
-              <Link href="/me" aria-label="Your profile and settings" className="shrink-0 rounded-full ring-2 ring-sky-soft">
-                <BreakyAvatar size={34} pose="wave" />
-              </Link>
-            )}
-          </div>
+    <div className="app-shell min-h-app">
+      <AppBar>
+        <Brand href="/home" />
+        <BottomNav signedIn={!!user} />
+        <div className="account-tools flex items-center gap-2 font-extrabold">
+          {user && (
+            <Link
+              href="/learn"
+              className="xp-link flex min-h-11 items-center gap-1 whitespace-nowrap text-sm max-[359px]:text-xs"
+            >
+              <Icon3D name="flame" size={24} className="hidden min-[360px]:block" /> {user.xp} XP
+            </Link>
+          )}
+          <HelpPill />
+          {user ? (
+            <Link
+              href="/me"
+              aria-label="Your profile and settings"
+              className="profile-link flex min-h-11 items-center justify-center gap-2"
+            >
+              <Avatar name={user.username} size={36} />
+              <span className="profile-name hidden lg:block">{user.username}</span>
+            </Link>
+          ) : (
+            <Link href="/login" className="login-link rounded-full bg-ink px-4 py-3 text-center text-sm text-white">
+              Log in
+            </Link>
+          )}
         </div>
-      </header>
-      <main className="mx-auto max-w-md px-4 pt-4">{children}</main>
+      </AppBar>
+      <main className="app-content">{children}</main>
       {user && <FloatingBreaky />}
-      <BottomNav />
     </div>
   );
 }

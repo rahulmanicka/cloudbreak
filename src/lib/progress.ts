@@ -71,3 +71,26 @@ export const XP = {
 export function lessonXp(correct: number, total: number): number {
   return XP.lessonComplete + correct * XP.perCorrectAnswer + (total > 0 && correct === total ? XP.perfectBonus : 0);
 }
+
+/** Completed plan days are the basis for savings. One use day should never erase past savings. */
+export function quitProgress(
+  quitDay: string | null,
+  today: string,
+  logs: Record<string, boolean>,
+  weeklyCents = 0,
+) {
+  if (!quitDay) return { days: null, until: 0, saved: null };
+  const until = daysBetween(today, quitDay);
+  let lastUse = quitDay;
+  let savedDays = Math.max(0, -until);
+  for (const [day, used] of Object.entries(logs)) {
+    if (!used || day < quitDay || day > today) continue;
+    if (day > lastUse) lastUse = day;
+    if (day < today) savedDays--;
+  }
+  return {
+    days: Math.max(0, daysBetween(lastUse, today)),
+    until,
+    saved: weeklyCents > 0 ? Math.floor((savedDays * weeklyCents) / 7) : null,
+  };
+}

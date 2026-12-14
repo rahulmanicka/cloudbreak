@@ -4,9 +4,9 @@ import { AuthForm } from "../AuthForm";
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto max-w-md px-5 py-10">
+    <>
       <div className="mb-6 flex flex-col items-center text-center">
-        <Breaky size={118} pose="wave" />
+        <Breaky size={96} pose="wave" />
         <h1 className="mt-2 text-3xl font-black">Welcome back</h1>
       </div>
       <AuthForm mode="login" />
@@ -16,6 +16,6 @@ export default function LoginPage() {
           Create an account
         </Link>
       </p>
-    </main>
+    </>
   );
 }

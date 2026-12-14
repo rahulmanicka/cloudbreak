@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { Breaky } from "@/components/BreakyAvatar";
 import { Button, Field } from "@/components/ui";
-import { INTERESTS, cleanInterests, type Interest } from "@/content/interests";
+import { Interests } from "./Interests";
+import { cleanInterests } from "@/content/interests";
 import { QUITTING, type Quitting } from "@/content/quitting";
 import { users } from "@/lib/db";
 import { dayKey } from "@/lib/progress";
@@ -30,12 +31,14 @@ export default async function Onboarding() {
   const editing = !!user.quitDate; // already set up: this page doubles as "edit quit plan" from the profile
   return (
     <div className="space-y-6">
-      <div className="flex flex-col items-center text-center">
-        <Breaky size={120} pose="cheer" />
-        <h1 className="mt-2 text-3xl font-black">{editing ? "Your quit plan" : "Let’s meet Breaky"}</h1>
-        <p className="text-ink-soft">A few quick things. They power Breaky&apos;s sky, your counters, and Breaky&apos;s advice.</p>
+      <div className="flex items-center gap-4">
+        <Breaky size={84} pose="cheer" className="shrink-0" />
+        <div>
+          <h1 className="mt-2 text-3xl font-black">{editing ? "Your quit plan" : "Set up your quit plan"}</h1>
+          <p className="text-ink-soft">You can change your plan anytime in your profile.</p>
+        </div>
       </div>
-      <form action={save} className="space-y-5">
+      <form action={save} className="card space-y-5 p-5">
         {editing && <input type="hidden" name="edit" value="1" />}
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold text-ink-soft">What are you quitting?</legend>
@@ -51,11 +54,15 @@ export default async function Onboarding() {
             ))}
           </div>
         </fieldset>
-        <Field label="Your quit day (or the day you want to start)" name="quitDate" type="date"
+        <Field
+          label="Your quit day (or the day you want to start)"
+          name="quitDate"
+          type="date"
+          required
           defaultValue={user.quitDate ? dayKey(user.quitDate, user.tz) : today}
         />
         <Field
-          label="About how much did you spend on it per week? ($, optional)"
+          label="Weekly spending in dollars (optional)"
           name="weeklySpend"
           type="number"
           min={0}
@@ -64,23 +71,8 @@ export default async function Onboarding() {
           placeholder="e.g. 20"
           defaultValue={user.weeklySpendCents ? Math.round(user.weeklySpendCents / 100) : undefined}
         />
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold text-ink-soft">
-            What do you care about? (optional, pick up to 5) Breaky uses this to make advice about your life.
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(INTERESTS) as Interest[]).map((k) => (
-              <label
-                key={k}
-                className="cursor-pointer rounded-full border border-line bg-white px-4 py-2 text-sm font-bold has-[:checked]:border-sky has-[:checked]:bg-sky-soft has-[:checked]:text-sky-dark"
-              >
-                <input type="checkbox" name="interests" value={k} defaultChecked={user.interests?.includes(k)} className="sr-only" />
-                {INTERESTS[k].label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <Button type="submit">{editing ? "Save" : "Let’s go"}</Button>
+        <Interests initial={cleanInterests(user.interests ?? [])} />
+        <Button type="submit">{editing ? "Save changes" : "Start my plan"}</Button>
       </form>
     </div>
   );

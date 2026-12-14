@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Breaky } from "@/components/BreakyAvatar";
 
 // "Clear the storm": a ~60-second distraction while a craving passes (lesson 2: "play a game on your phone").
@@ -24,7 +24,7 @@ function makeClouds(): Cloud[] {
   return Array.from({ length: CLOUD_COUNT }, (_, i) => ({
     id: i,
     top: 6 + ((i * 37) % 62) + Math.random() * 6,
-    left: (i * 29) % 78,
+    left: (i % 3) * 33,
     width: 74 + Math.round(Math.random() * 40),
     duration: 9 + Math.random() * 7,
     delay: -Math.random() * 14,
@@ -43,11 +43,19 @@ function CloudShape({ fill }: { fill: string }) {
 function Burst() {
   // A ring and four sparkles, removed after the animation.
   return (
-    <span className="cb-burst pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+    <span
+      className="cb-burst pointer-events-none absolute inset-0 flex items-center justify-center"
+      aria-hidden="true"
+    >
       <span className="absolute h-14 w-14 rounded-full border-4 border-white/90" />
       {[0, 90, 180, 270].map((deg) => (
-        <svg key={deg} viewBox="0 0 10 10" className="absolute h-4 w-4" style={{ transform: `rotate(${deg}deg) translateY(-30px)` }}>
-          <path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="#ffe066" />
+        <svg
+          key={deg}
+          viewBox="0 0 10 10"
+          className="absolute h-4 w-4"
+          style={{ transform: `rotate(${deg}deg) translateY(-30px)` }}
+        >
+          <path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="var(--color-sunlight)" />
         </svg>
       ))}
     </span>
@@ -92,22 +100,22 @@ export function StormGame() {
     // Where the cloud is right now (it's mid-drift), so the burst appears on the spot.
     const box = el.getBoundingClientRect();
     const p = panel.current?.getBoundingClientRect();
-    const scale = p && panel.current ? p.width / panel.current.offsetWidth || 1 : 1; // DeviceFrame scales the app
-    const at = { id, x: (box.left - (p?.left ?? 0)) / scale, y: (box.top - (p?.top ?? 0)) / scale, w: box.width / scale };
+    const at = { id, x: box.left - (p?.left ?? 0), y: box.top - (p?.top ?? 0), w: box.width };
     setClouds((cs) => cs.map((c) => (c.id === id ? { ...c, popped: true } : c)));
     setBursts((b) => [...b, at]);
     timers.current.push(window.setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 600));
   }
 
   const pose = phase === "done" ? "cheer" : cleared >= 0.5 ? "proud" : "calm";
-  const cloudFill = cleared < 0.34 ? "#4b5470" : cleared < 0.67 ? "#7d8aa3" : "#aebbd0";
+  const cloudFill =
+    cleared < 0.34 ? "var(--color-storm)" : cleared < 0.67 ? "var(--color-overcast)" : "var(--color-haze)";
 
   return (
     <section
       aria-label="Clear the storm"
       data-game="clear-the-storm"
       data-phase={phase}
-      className="overflow-hidden rounded-[1.5rem] bg-white text-left ring-1 ring-line"
+      className="overflow-hidden card text-left"
     >
       <div className="flex items-baseline justify-between gap-2 px-4 pb-2 pt-3">
         <div>
@@ -121,18 +129,27 @@ export function StormGame() {
         )}
       </div>
 
-      <div ref={panel} className="relative h-72 touch-manipulation select-none overflow-hidden">
+      <div
+        ref={panel}
+        className="relative h-72 [container-type:inline-size] touch-manipulation select-none overflow-hidden"
+      >
         {/* Sky layers: stormy base, blue fades in with each pop, sun appears past halfway */}
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg,#6b7590 0%,#a3abbd 100%)" }} />
         <div
-          className="absolute inset-0 transition-opacity duration-500"
-          style={{ background: "linear-gradient(180deg,#1cb0f6 0%,#c9f0ff 100%)", opacity: cleared }}
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(180deg,var(--color-rain) 0%,var(--color-muted) 100%)" }}
         />
         <div
-          className="absolute right-5 top-4 h-16 w-16 rounded-full transition-all duration-700"
+          className="absolute inset-0 transition-opacity duration-200"
           style={{
-            background: "radial-gradient(circle,#ffe066 55%,#ffb020 100%)",
-            boxShadow: "0 0 40px 14px rgb(255 214 102 / 0.55)",
+            background: "linear-gradient(180deg,var(--color-brand) 0%,var(--color-clear) 100%)",
+            opacity: cleared,
+          }}
+        />
+        <div
+          className="absolute right-5 top-4 h-16 w-16 rounded-full transition-[opacity,transform] duration-200"
+          style={{
+            background: "radial-gradient(circle,var(--color-sunlight) 55%,var(--color-sun) 100%)",
+
             opacity: cleared >= 0.5 ? 1 : 0,
             transform: `translateY(${cleared >= 0.5 ? 0 : 30}px)`,
           }}
@@ -151,8 +168,18 @@ export function StormGame() {
                   pop(c.id, e.currentTarget);
                 }}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && pop(c.id, e.currentTarget)}
-                className="cb-cloud-drift absolute cursor-pointer p-1 drop-shadow-md transition-transform active:scale-90"
-                style={{ top: `${c.top}%`, left: `${c.left}%`, width: c.width, animationDuration: `${c.duration}s`, animationDelay: `${c.delay}s` }}
+                className="cb-cloud-drift absolute min-h-11 cursor-pointer p-1 drop-shadow-md"
+                style={
+                  {
+                    top: `${c.top}%`,
+                    left: 0,
+                    width: c.width,
+                    "--rest-x": `${c.left}%`,
+                    "--rest-y": `${Math.floor(c.id / 3) * 25}%`,
+                    animationDuration: `${c.duration}s`,
+                    animationDelay: `${c.delay}s`,
+                  } as CSSProperties
+                }
               >
                 <CloudShape fill={cloudFill} />
               </button>
@@ -160,7 +187,11 @@ export function StormGame() {
           )}
 
         {bursts.map((b) => (
-          <span key={b.id} className="pointer-events-none absolute" style={{ left: b.x, top: b.y, width: b.w, height: b.w * 0.6 }}>
+          <span
+            key={b.id}
+            className="pointer-events-none absolute"
+            style={{ left: b.x, top: b.y, width: b.w, height: b.w * 0.6 }}
+          >
             <Burst />
           </span>
         ))}
@@ -169,11 +200,20 @@ export function StormGame() {
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-4 text-center">
             {phase === "idle" && (
               <div className="absolute inset-x-0 top-3 flex justify-around opacity-90" aria-hidden="true">
-                <div className="w-28"><CloudShape fill="#4b5470" /></div>
-                <div className="w-24 pt-6"><CloudShape fill="#4b5470" /></div>
+                <div className="w-28">
+                  <CloudShape fill="var(--color-storm)" />
+                </div>
+                <div className="w-24 pt-6">
+                  <CloudShape fill="var(--color-storm)" />
+                </div>
               </div>
             )}
-            <Breaky key={pose} size={phase === "done" ? 130 : 110} pose={pose} className="cb-grow mix-blend-normal! drop-shadow-lg" />
+            <Breaky
+              key={pose}
+              size={phase === "done" ? 130 : 110}
+              pose={pose}
+              className="cb-grow mix-blend-normal! drop-shadow-lg"
+            />
             {phase === "done" ? (
               <>
                 <p className="mt-1 text-xl font-black text-ink" data-storm-cleared aria-live="polite">
@@ -182,7 +222,7 @@ export function StormGame() {
                 <button
                   onClick={start}
                   aria-label="Play Clear the storm again"
-                  className="btn-pop mt-3 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 font-black text-white"
+                  className="btn-pop mt-3 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 font-black text-white"
                 >
                   <RotateCcw size={18} strokeWidth={3} /> Play again
                 </button>
@@ -191,7 +231,7 @@ export function StormGame() {
               <button
                 onClick={start}
                 aria-label="Start Clear the storm"
-                className="btn-pop mt-2 rounded-full bg-brand px-7 py-3 text-lg font-black text-white"
+                className="btn-pop mt-2 rounded-full bg-ink px-7 py-3 text-lg font-black text-white"
               >
                 Play
               </button>
@@ -200,7 +240,7 @@ export function StormGame() {
         )}
 
         {phase === "playing" && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center motion-reduce:hidden">
             <Breaky key={pose} size={92} pose={pose} className="cb-grow mix-blend-normal! drop-shadow-lg" />
           </div>
         )}

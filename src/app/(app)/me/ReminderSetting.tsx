@@ -26,7 +26,11 @@ export function ReminderSetting() {
   async function save(t: string) {
     const ok = await setDailyReminder(t);
     setOn(ok);
-    setMsg(ok ? "Breaky will check in every day." : "Notifications are off. Turn them on in iPhone Settings → Cloudbreak.");
+    setMsg(
+      ok
+        ? "Breaky will check in every day."
+        : "Notifications are off. Turn them on in iPhone Settings → Cloudbreak.",
+    );
   }
 
   return (
@@ -37,6 +41,7 @@ export function ReminderSetting() {
       <div className="flex gap-2">
         <input
           type="time"
+          aria-label="Daily check-in time"
           value={time}
           onChange={(e) => {
             setTime(e.target.value);
@@ -52,13 +57,15 @@ export function ReminderSetting() {
               setMsg("Reminder off.");
             } else await save(time);
           }}
-          className={`btn-3d shrink-0 rounded-2xl px-4 font-bold ${on ? "bg-cloud text-ink" : "bg-brand text-white"}`}
+          className={`btn-3d shrink-0 rounded-2xl px-4 font-bold ${on ? "bg-cloud text-ink" : "bg-ink text-white"}`}
         >
           {on ? "Turn off" : "Turn on"}
         </button>
       </div>
       {msg && <p className="mt-1 text-sm font-semibold text-ink-soft">{msg}</p>}
-      <p className="mt-1 text-xs text-ink-soft">The notification just says &quot;how&apos;s today going?&quot;, nothing about nicotine.</p>
+      <p className="mt-1 text-xs text-ink-soft">
+        The notification just says &quot;how&apos;s today going?&quot;, nothing about nicotine.
+      </p>
     </div>
   );
 }

@@ -3,15 +3,22 @@
 // (server.errorPath). That page works with no network: SOS breathing timer, crisis lines, and all
 // lessons with their quizzes and sources, generated from src/content/lessons.ts so it never drifts.
 // Run: npm run native:shell   (also runs as part of npm run cap:sync)
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LESSONS } from "../src/content/lessons";
 import { CRISIS_RESOURCES } from "../src/content/resources";
-import { LIVE_URL } from "../capacitor.config";
+import { LIVE_URL, START_PATH } from "../capacitor.config";
 
 const OUT = join(process.cwd(), "native-shell");
 mkdirSync(OUT, { recursive: true });
 copyFileSync(join(process.cwd(), "public", "breaky", "calm.webp"), join(OUT, "breaky.webp"));
+
+const font = join(process.cwd(), "node_modules", "@fontsource-variable", "nunito");
+copyFileSync(join(font, "files", "nunito-latin-wght-normal.woff2"), join(OUT, "nunito.woff2"));
+copyFileSync(join(font, "LICENSE"), join(OUT, "nunito-LICENSE.txt"));
+const theme = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+const tokens = theme.match(/--(?:color|radius|shadow|ease)-[\w-]+:[^;]+;/g)?.join("\n");
+if (!tokens) throw new Error("Cloudbreak theme tokens are missing");
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -35,41 +42,56 @@ const offline = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cloudbreak (offline)</title>
 <style>
-  :root { --brand:#1CB0F6; --brand-dark:#1899D6; --ink:#141B34; --soft:#5B6478; --sky:#E8F6FF; --coral:#F2545B; --grass:#10B39B; --line:#E6EAF0; }
+  @font-face { font-family: Nunito; font-weight: 200 1000; src: url("nunito.woff2") format("woff2"); }
+  :root { ${tokens} }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif; color:var(--ink); background:#fbfcff;
-         padding: calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 24px); }
-  h1 { font-size: 30px; margin: 4px 0; font-weight: 900; } h2 { font-size: 20px; font-weight: 900; margin: 28px 0 10px; }
-  p { line-height: 1.45; } .muted { color: var(--soft); }
-  .top { display:flex; align-items:center; gap:12px; } .top img { width:64px; height:64px; }
-  button, .btn { font: inherit; font-weight: 800; border: 0; border-radius: 16px; padding: 12px 16px; cursor: pointer; }
-  .primary { background: var(--brand); color: #fff; box-shadow: 0 4px 0 var(--brand-dark); width: 100%; }
-  .ghost { background: #fff; color: var(--brand-dark); box-shadow: inset 0 0 0 1px var(--line); }
-  .card { background:#fff; border-radius: 22px; padding: 16px; box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line); margin-bottom: 10px; }
-  .ring { width: 220px; height: 220px; margin: 8px auto; border-radius: 50%; background: var(--sky); display:flex; align-items:center; justify-content:center; flex-direction:column; }
-  .breath { width: 120px; height: 120px; border-radius: 50%; background: var(--brand); opacity:.85; transition: transform 4s ease-in-out; }
-  .ring b { font-size: 34px; margin-top: 10px; }
-  .crisis { display:flex; justify-content:space-between; gap:10px; background: var(--coral); color:#fff; text-decoration:none; border-radius:16px; padding:14px; margin-bottom:8px; }
-  .lesson-btn { display:block; width:100%; text-align:left; background:#fff; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 8px; }
-  .opt { display:block; width:100%; text-align:left; margin: 6px 0; background:#fff; box-shadow: inset 0 0 0 2px var(--line); }
-  .opt.right { box-shadow: inset 0 0 0 2px var(--grass); background:#e6f8f4; } .opt.wrong { box-shadow: inset 0 0 0 2px var(--coral); background:#ffe6e7; }
-  .src a { color: var(--brand-dark); } .hidden { display:none; }
+  html { scroll-padding-top: calc(4rem + env(safe-area-inset-top)); }
+  body { font: 500 1rem/1.5 Nunito, system-ui, sans-serif; background:var(--color-cloud); color:var(--color-ink);
+    max-width:36rem; margin:auto; padding:0 1rem calc(2rem + env(safe-area-inset-bottom)); }
+  h1,h2 { line-height:1.2; font-weight:900; letter-spacing:-.025em; }
+  h1 { font-size:1.875rem; margin:0 0 .5rem; }
+  h2 { font-size:1.25rem; margin:1.5rem 0 .75rem; }
+  .muted { color:var(--color-ink-soft); }
+  header,.top,.crisis { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+  header { background:white; position:sticky; top:0; margin:0 -1rem 1.5rem; font-size:1.25rem; font-weight:900;
+    padding:calc(.5rem + env(safe-area-inset-top)) 1rem .5rem; }
+  header a { padding:.75rem 0; color:var(--color-coral-dark); font-size:.875rem; }
+  .top img { width:4.5rem; }
+  button { font:inherit; font-weight:800; color:var(--color-ink); background:white; border:0; border-radius:var(--radius-control);
+    padding:.75rem 1rem; cursor:pointer; }
+  @media (prefers-reduced-motion:no-preference) {
+    button { transition:transform 120ms var(--ease-press); }
+    button:active { transform:scale(.97); }
+  }
+  .primary { background:var(--color-ink); color:white; box-shadow:var(--shadow-lift); width:100%; }
+  .ghost, .src a { color:var(--color-sky-dark); }
+  .card { background:white; border-radius:var(--radius-card); padding:1rem; box-shadow:var(--shadow-paper); margin-bottom:.75rem; }
+  .ring { width:min(14rem,100%); aspect-ratio:1; margin:auto; border-radius:50%; border:.875rem solid var(--color-brand);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring img { width:5rem; }
+  .ring b { font-size:2.25rem; font-weight:900; font-variant-numeric:tabular-nums; }
+  .crisis { background:var(--color-coral-soft); color:var(--color-ink); text-decoration:none; border-radius:var(--radius-control); padding:1rem; margin-bottom:.5rem; }
+  .crisis span { font-weight:800; }
+  .lesson-btn,.opt { display:block; width:100%; text-align:left; margin:.5rem 0; }
+  .opt { border:2px solid var(--color-line); }
+  .opt.right { border-color:var(--color-grass); background:var(--color-grass-soft); }
+  .opt.wrong { border-color:var(--color-coral); background:var(--color-coral-soft); }
+  .hidden { display:none; }
 </style>
 </head>
 <body>
+  <header>cloudbreak <a href="#help">Get real help</a></header>
   <div class="top"><img src="breaky.webp" alt=""><div><h1>You're offline</h1><p class="muted" style="margin:0">Breaky's still here. Lessons and SOS work without signal.</p></div></div>
-  <p><button class="primary" id="retry">Try to reconnect</button></p>
+  <p><button class="ghost" id="retry">Try to reconnect</button></p>
 
-  <h2>SOS: ride out a craving</h2>
+  <h2>Craving SOS</h2>
   <div class="card" style="text-align:center">
-    <div class="ring"><div class="breath" id="breath"></div><b id="clock">5:00</b></div>
-    <p id="cue" class="muted">Tap start, then breathe in for 4 and out for 6.</p>
+    <div class="ring"><img src="breaky.webp" alt=""><b id="clock" role="timer">5:00</b></div>
+    <p id="cue" role="status" class="muted">Tap start, then breathe in for 4 and out for 6.</p>
     <button class="primary" id="sos">Start 5-minute timer</button>
   </div>
-  <div class="card"><b>Drink cold water.</b> <span class="muted">It can help interrupt the craving.</span></div>
-  <div class="card"><b>Text a friend you trust.</b> <span class="muted">You're not alone.</span></div>
-
-  <h2>If you're not safe right now</h2>
+  <p>Try drinking cold water or texting a friend you trust.</p>
+  <h2 id="help">If you're not safe right now</h2>
   ${crisis}
 
   <h2>Lessons</h2>
@@ -77,26 +99,38 @@ const offline = `<!DOCTYPE html>
   <div id="player" class="hidden"></div>
 
 <script>
-const LIVE = ${JSON.stringify(LIVE_URL)};
+const LIVE = ${JSON.stringify(`${LIVE_URL}/${START_PATH}`)};
 const LESSONS = ${JSON.stringify(lessons)};
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-document.getElementById("retry").onclick = () => { location.href = LIVE + "/home"; };
+document.getElementById("retry").onclick = () => { location.href = LIVE; };
 
 // SOS timer + breathing (in 4s, out 6s)
-let left = 300, timer = null, phase = 0;
-const clock = document.getElementById("clock"), breath = document.getElementById("breath"), cue = document.getElementById("cue");
+let left = 300, timer = null, deadline = 0;
+const clock = document.getElementById("clock"), cue = document.getElementById("cue"), sos = document.getElementById("sos");
 function tick() {
-  left--; clock.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-  if (left <= 0) { clearInterval(timer); timer = null; cue.textContent = "You rode it out. That's huge."; breath.style.transform = "scale(1)"; return; }
-  phase = (phase + 1) % 10;
-  if (phase === 0) { breath.style.transition = "transform 4s ease-in-out"; breath.style.transform = "scale(1.5)"; cue.textContent = "Breathe in…"; }
-  if (phase === 4) { breath.style.transition = "transform 6s ease-in-out"; breath.style.transform = "scale(0.8)"; cue.textContent = "…and out"; }
+  if (!timer) return;
+  left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  clock.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  if (!left) {
+    clearInterval(timer); timer = null;
+    cue.textContent = "You did it!"; sos.textContent = "Start again";
+    return;
+  }
+  const next = (300 - left) % 10 < 4 ? "Breathe in" : "Breathe out";
+  if (cue.textContent !== next) cue.textContent = next;
 }
-document.getElementById("sos").onclick = (e) => {
-  if (timer) { clearInterval(timer); timer = null; e.target.textContent = "Resume"; return; }
-  if (left <= 0) left = 300;
-  phase = 9; tick(); timer = setInterval(tick, 1000); e.target.textContent = "Pause";
+document.addEventListener("visibilitychange", tick);
+sos.onclick = () => {
+  if (timer) {
+    tick();
+    if (!timer) return;
+    clearInterval(timer); timer = null;
+    sos.textContent = "Resume"; cue.textContent = "Paused"; return;
+  }
+  deadline = Date.now() + (left || 300) * 1000;
+  timer = setInterval(tick, 1000);
+  tick(); sos.textContent = "Pause";
 };
 
 // Lessons: list → cards → quiz → sources
@@ -112,16 +146,16 @@ function open(i) {
   const steps = [...l.cards.map((c) => ({ card: c })), ...l.quiz.map((q) => ({ q })), { done: true }];
   function render() {
     const s = steps[step];
-    let h = '<button class="ghost" id="back">← All lessons</button><p class="muted">Lesson ' + (i + 1) + " · " + (step + 1) + " of " + steps.length + "</p>";
+    let h = '<button class="ghost" id="back">All lessons</button><p class="muted">Lesson ' + (i + 1) + " · " + (step + 1) + " of " + steps.length + "</p>";
     if (s.card) h += '<div class="card"><h2 style="margin-top:0">' + esc(s.card.title) + "</h2><p>" + esc(s.card.body) + '</p></div><button class="primary" id="next">Next</button>';
     else if (s.q) {
       h += '<div class="card"><b>' + esc(s.q.q) + "</b>" + s.q.options.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(o) + "</button>").join("") + '<p id="why" class="muted"></p></div><button class="primary hidden" id="next">Next</button>';
     } else {
-      h += '<div class="card"><h2 style="margin-top:0">Lesson done</h2><p class="muted">Reconnect to save your XP.</p></div><div class="card src"><b>Sources</b>' +
+      h += '<div class="card"><h2 style="margin-top:0">Lesson done</h2><p class="muted">Offline practice doesn’t save XP. Complete the lesson online to earn XP.</p></div><div class="card src"><b>Sources</b>' +
         l.citations.map((c) => '<p><a href="' + esc(c.url) + '">' + esc(c.title) + "</a><br><span class=muted>" + esc(c.org) + "</span></p>").join("") + "</div>";
     }
-    player.innerHTML = h; window.scrollTo(0, 0);
-    document.getElementById("back").onclick = () => { player.classList.add("hidden"); list.classList.remove("hidden"); };
+    player.innerHTML = h; player.scrollIntoView({block: "start"});
+    document.getElementById("back").onclick = () => { player.classList.add("hidden"); list.classList.remove("hidden"); list.children[i].focus(); };
     const next = document.getElementById("next"); if (next) next.onclick = () => { step++; render(); };
     player.querySelectorAll(".opt").forEach((btn) => btn.onclick = () => {
       const k = Number(btn.dataset.k); const right = k === s.q.answer;
@@ -137,9 +171,12 @@ function open(i) {
 `;
 
 writeFileSync(join(OUT, "offline.html"), offline);
-// Capacitor requires an index.html in webDir. The app loads LIVE_URL directly, so this is only a fallback.
-writeFileSync(
-  join(OUT, "index.html"),
-  `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${LIVE_URL}/home"></head><body></body></html>\n`,
-);
-console.log(`native-shell/ written: offline.html (${lessons.length} lessons), index.html, breaky.webp`);
+// iOS checks that appStartPath exists in the local bundle even with a remote server URL.
+mkdirSync(join(OUT, START_PATH), { recursive: true });
+for (const folder of [OUT, join(OUT, START_PATH)]) {
+  writeFileSync(
+    join(folder, "index.html"),
+    `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/offline.html"></head><body></body></html>\n`,
+  );
+}
+console.log(`native-shell/ written with ${lessons.length} offline lessons and /${START_PATH} launch path`);

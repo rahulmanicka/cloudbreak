@@ -17,10 +17,14 @@ async function checkins() {
  * it's fewer use-days over time (e.g. 3 a week down to 2). Re-tapping changes today's answer.
  */
 export async function logToday(used: boolean) {
+  if (typeof used !== "boolean") throw new Error("Choose yes or no.");
   const user = await requireUser();
   const day = dayKey(new Date(), user.tz);
-  await (await checkins()).updateOne({ userId: user._id, day }, { $set: { used, at: new Date() } }, { upsert: true });
+  await (
+    await checkins()
+  ).updateOne({ userId: user._id, day }, { $set: { used, at: new Date() } }, { upsert: true });
   revalidatePath("/home");
+  revalidatePath("/me");
 }
 
 /** Optional: how strong cravings are today (1 = barely, 5 = really hard). */
@@ -28,8 +32,11 @@ export async function checkIn(level: number) {
   const user = await requireUser();
   if (!Number.isInteger(level) || level < 1 || level > 5) return;
   const day = dayKey(new Date(), user.tz);
-  await (await checkins()).updateOne({ userId: user._id, day }, { $set: { level, at: new Date() } }, { upsert: true });
+  await (
+    await checkins()
+  ).updateOne({ userId: user._id, day }, { $set: { level, at: new Date() } }, { upsert: true });
   revalidatePath("/home");
+  revalidatePath("/me");
 }
 
 /**

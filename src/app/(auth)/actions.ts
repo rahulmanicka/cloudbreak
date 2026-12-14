@@ -11,6 +11,13 @@ export interface AuthState {
   error?: string;
 }
 
+function accountError(error: unknown): AuthState {
+  const { code, name } = error as { code?: string | number; name?: string };
+  if (code === 11000) return { error: "That username is taken." };
+  console.error("Account request failed", name, code);
+  return { error: "Account services are unavailable. Please try again in a few minutes." };
+}
+
 const SignupSchema = z.object({
   username: z.string().trim().regex(USERNAME, "3–20 letters, numbers, or _"),
   password: z.string().min(8, "Password needs at least 8 characters"),
@@ -31,9 +38,9 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     return { error: "Pick a username that isn't a phone number or social handle." };
   }
 
-  await ensureIndexes();
-  const col = await users();
   try {
+    await ensureIndexes();
+    const col = await users();
     const res = await col.insertOne({
       username,
       usernameLower: username.toLowerCase(),
@@ -50,8 +57,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     s.userId = res.insertedId.toString();
     await s.save();
   } catch (e) {
-    if ((e as { code?: number }).code === 11000) return { error: "That username is taken." };
-    throw e;
+    return accountError(e);
   }
   redirect("/onboarding");
 }
@@ -59,13 +65,17 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
 export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   const username = String(form.get("username") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  const user = await (await users()).findOne({ usernameLower: username });
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    return { error: "Wrong username or password." };
+  try {
+    const user = await (await users()).findOne({ usernameLower: username });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return { error: "Wrong username or password." };
+    }
+    const s = await session();
+    s.userId = user._id.toString();
+    await s.save();
+  } catch (error) {
+    return accountError(error);
   }
-  const s = await session();
-  s.userId = user._id.toString();
-  await s.save();
   redirect("/home");
 }
 

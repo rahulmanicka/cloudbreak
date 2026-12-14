@@ -18,10 +18,13 @@ export function CommunityRules() {
         ))}
       </ul>
       <p className="text-xs text-ink-soft">
-        Agreeing means you accept the <Link href="/terms" className="font-bold text-sky-dark">Terms</Link>. Break the
-        rules and your posts or account get removed.
+        Agreeing means you accept the{" "}
+        <Link href="/terms" className="font-bold text-sky-dark">
+          Terms
+        </Link>
+        . Break the rules and your posts or account get removed.
       </p>
-      <button className="btn-pop w-full rounded-2xl bg-brand py-3 font-black text-white">I agree</button>
+      <button className="btn-pop w-full rounded-2xl bg-ink py-3 font-black text-white">I agree</button>
     </form>
   );
 }

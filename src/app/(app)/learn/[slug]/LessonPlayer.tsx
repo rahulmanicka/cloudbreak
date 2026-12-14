@@ -3,19 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { Breaky } from "@/components/BreakyAvatar";
-import { LESSONS } from "@/content/lessons";
 import { VISUALS } from "@/components/visuals";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
 import type { Lesson } from "@/content/lessons";
 import { haptic } from "@/lib/native";
 import { completeLesson, type CompleteResult } from "../actions";
 
 type Step = { kind: "card"; i: number } | { kind: "quiz"; i: number } | { kind: "done" };
 
-export function LessonPlayer({ lesson }: { lesson: Lesson }) {
+export function LessonPlayer({ lesson, practice }: { lesson: Lesson; practice: boolean }) {
   const total = lesson.cards.length + lesson.quiz.length;
   const [step, setStep] = useState<Step>({ kind: "card", i: 0 });
   const [answers, setAnswers] = useState<number[]>([]);
@@ -24,15 +23,30 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const [result, setResult] = useState<CompleteResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    document.querySelector(".device-screen")?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }, [step]);
 
   const position = step.kind === "card" ? step.i : step.kind === "quiz" ? lesson.cards.length + step.i : total;
 
   function finish(all: number[]) {
     setStep({ kind: "done" });
-    haptic("success");
+    if (practice) {
+      haptic("success");
+      return;
+    }
+    setFailed(false);
     start(async () => {
-      setResult(await completeLesson(lesson.slug, all));
-      router.refresh(); // update XP in the header
+      try {
+        setResult(await completeLesson(lesson.slug, all));
+        haptic("success");
+        router.refresh();
+      } catch {
+        setFailed(true);
+      }
     });
   }
 
@@ -52,46 +66,57 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   return (
     <div className="flex min-h-[70dvh] flex-col">
       <div className="mb-4">
-        <div className="relative flex items-center justify-center">
-          <Link href="/learn" aria-label="Close lesson" className="absolute left-0 rounded-full p-1 text-sky-dark">
-            <ArrowLeft size={24} strokeWidth={2.5} />
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/learn" className="flex min-h-11 items-center gap-2 font-bold text-sky-dark">
+            <ArrowLeft size={20} /> Lessons
           </Link>
-          <p className="font-bold">
-            Lesson {LESSONS.findIndex((l) => l.slug === lesson.slug) + 1} of {LESSONS.length}
+          <p className="text-sm font-bold text-ink-soft">
+            Step {Math.min(position + 1, total)} of {total}
           </p>
         </div>
-        <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-grass transition-all duration-500" style={{ width: `${Math.max(6, (position / total) * 100)}%` }} />
-        </div>
+        <progress
+          className="lesson-progress mt-2"
+          aria-label="Lesson progress"
+          max={total}
+          value={Math.min(position + 1, total)}
+        />
       </div>
-
+      <h1 className="sr-only">{lesson.title}</h1>
       {step.kind === "card" &&
         (() => {
           const card = lesson.cards[step.i];
           const Visual = card.visual ? VISUALS[card.visual] : null;
           return (
-        <div key={step.i} className="flex flex-1 flex-col">
-          {step.i === 0 ? (
-            <Image
-              src={`/lessons/${lesson.slug}.webp`}
-              alt=""
-              width={768}
-              height={768}
-              priority
-              className="mx-auto h-60 w-auto object-contain mix-blend-multiply"
-            />
-          ) : null}
-          <h2 className="mt-4 text-[26px] font-black leading-tight">{card.title}</h2>
-          <p className="mt-3 rounded-[1.25rem] bg-sky-soft/70 p-4 text-[17px] font-medium leading-relaxed">{card.body}</p>
-          {Visual && (
-            <div className="mt-4">
-              <Visual />
+            <div key={step.i} className="flex flex-1 flex-col">
+              {step.i === 0 ? (
+                <Image
+                  src={`/lessons/${lesson.slug}.webp`}
+                  alt=""
+                  width={768}
+                  height={768}
+                  priority
+                  className="mx-auto h-44 w-auto rounded-card object-contain mix-blend-multiply"
+                />
+              ) : null}
+              <h2 className="mt-4 text-2xl font-black leading-tight">{card.title}</h2>
+              <p className="mt-3 text-lg font-medium leading-relaxed">{card.body}</p>
+              {Visual && (
+                <div className="mt-4">
+                  <Visual />
+                </div>
+              )}
+              <div className="pt-8">
+                <Button onClick={next}>Continue</Button>
+                {step.i > 0 && (
+                  <button
+                    className="mt-2 min-h-11 w-full font-bold text-sky-dark"
+                    onClick={() => setStep({ kind: "card", i: step.i - 1 })}
+                  >
+                    Previous step
+                  </button>
+                )}
+              </div>
             </div>
-          )}
-          <div className="mt-auto pt-8">
-            <Button onClick={next}>Continue</Button>
-          </div>
-        </div>
           );
         })()}
 
@@ -102,15 +127,23 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           return (
             <div className="flex flex-1 flex-col">
               {step.i === 0 && (
-                <Image src={`/lessons/${lesson.slug}.webp`} alt="" width={768} height={768} className="mx-auto mb-2 h-44 w-auto object-contain mix-blend-multiply" />
+                <Image
+                  src={`/lessons/${lesson.slug}.webp`}
+                  alt=""
+                  width={768}
+                  height={768}
+                  className="mx-auto mb-2 h-28 w-auto rounded-card object-contain mix-blend-multiply"
+                />
               )}
-              <p className="text-xs font-extrabold uppercase tracking-wider text-sky-dark">Quick check · {step.i + 1} of {lesson.quiz.length}</p>
-              <h2 className="mt-1 text-[26px] font-black leading-tight">{q.q}</h2>
-              <div className="mt-4 space-y-3">
+              <p className="text-sm font-extrabold text-sky-dark">
+                Quick check · {step.i + 1} of {lesson.quiz.length}
+              </p>
+              <h2 className="mt-1 text-2xl font-black leading-tight">{q.q}</h2>
+              <div className="mt-4 space-y-2">
                 {q.options.map((o, i) => {
                   const state = checked
                     ? i === q.answer
-                      ? "border-grass bg-[#c8f3ea] text-grass-dark"
+                      ? "border-grass bg-grass-soft text-grass-dark"
                       : i === picked
                         ? "border-coral bg-coral-soft text-coral-dark"
                         : "border-line bg-white opacity-60"
@@ -120,9 +153,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                   return (
                     <button
                       key={o}
+                      aria-pressed={picked === i}
                       disabled={checked}
                       onClick={() => setPicked(i)}
-                      className={`btn-3d flex w-full items-center justify-between rounded-full border-2 px-5 py-3.5 text-left text-lg font-bold ${state}`}
+                      className={`flex w-full items-center justify-between gap-2 rounded-control border-2 px-4 py-3 text-left text-base font-bold ${state}`}
                     >
                       {o}
                       {checked && i === q.answer && (
@@ -134,9 +168,12 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                   );
                 })}
               </div>
-              <div className="mt-auto pt-6">
+              <div className="pt-4">
                 {checked && (
-                  <div className={`mb-3 rounded-2xl p-3 font-bold ${right ? "bg-grass-soft text-grass-dark" : "bg-coral-soft text-coral-dark"}`}>
+                  <div
+                    role="status"
+                    className={`mb-3 rounded-2xl p-3 font-bold ${right ? "bg-grass-soft text-grass-dark" : "bg-coral-soft text-coral-dark"}`}
+                  >
                     {right ? "Nice! " : "Not quite. "}
                     <span className="font-semibold">{q.explain}</span>
                   </div>
@@ -146,7 +183,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                     Continue
                   </Button>
                 ) : (
-                  <Button disabled={picked === null} onClick={() => setChecked(true)} className="!rounded-full !py-4 text-xl">
+                  <Button disabled={picked === null} onClick={() => setChecked(true)}>
                     Check
                   </Button>
                 )}
@@ -159,19 +196,24 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         <div className="flex flex-1 flex-col items-center text-center">
           <Breaky size={190} pose="cheer" />
           <h2 className="mt-2 text-3xl font-black">Lesson complete!</h2>
-          {pending || !result ? (
+          {practice ? (
+            <p role="status" className="mt-3 font-bold text-ink-soft">
+              {answers.filter((answer, i) => answer === lesson.quiz[i].answer).length} of {lesson.quiz.length} correct.
+              {" "}Practice results aren’t saved.
+            </p>
+          ) : failed ? (
+            <div className="mt-4 space-y-3">
+              <p role="alert">We couldn’t save your lesson. Your answers are still here.</p>
+              <Button onClick={() => finish(answers)}>Try saving again</Button>
+            </div>
+          ) : pending || !result ? (
             <p className="mt-2 text-ink-soft">Saving…</p>
           ) : (
-            <div className="mt-4 grid w-full grid-cols-2 gap-3">
-              <div className="rounded-2xl border-2 border-sun bg-sun-soft p-3">
-                <p className="text-xs font-extrabold uppercase text-sun-dark">XP</p>
-                <p className="text-3xl font-black text-sun-dark">+{result.xpGained}</p>
-              </div>
-              <div className="rounded-2xl border-2 border-grass bg-grass-soft p-3">
-                <p className="text-xs font-extrabold uppercase text-grass-dark">Today</p>
-                <p className="text-3xl font-black text-grass-dark">Counted</p>
-              </div>
-            </div>
+            <p role="status" className="mt-3 font-bold text-grass-dark">
+              {result.firstTime
+                ? `You earned ${result.xpGained} XP today.`
+                : "Review complete. You’ve already earned XP for this lesson."}
+            </p>
           )}
           <details className="mt-6 w-full text-left text-sm">
             <summary className="cursor-pointer font-bold text-ink-soft">Sources for this lesson</summary>
@@ -187,8 +229,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
             </ul>
           </details>
           <div className="mt-auto w-full pt-6">
-            <Link href="/home" className="btn-3d block w-full rounded-2xl bg-sky px-5 py-3 font-extrabold uppercase text-ink">
-              Continue
+            {(practice || result) && <ButtonLink href="/learn">Back to lessons</ButtonLink>}
+            <Link href="/home" className="mt-3 inline-flex min-h-11 items-center font-bold text-sky-dark">
+              Back to Today
             </Link>
           </div>
         </div>

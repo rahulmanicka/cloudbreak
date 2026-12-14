@@ -5,7 +5,7 @@ import { Button } from "@/components/ui";
 import { changeUsername, deleteAccount, type ProfileState } from "./actions";
 
 const INPUT =
-  "w-full rounded-2xl border border-line bg-white px-4 py-3 text-base font-medium outline-none transition focus:border-sky focus:ring-4 focus:ring-sky-soft";
+  "min-w-0 w-full rounded-2xl border border-muted bg-white px-4 py-3 text-base font-medium outline-none transition focus:border-sky focus:ring-4 focus:ring-sky-soft";
 
 export function UsernameForm({ current }: { current: string }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(changeUsername, {});
@@ -17,7 +17,7 @@ export function UsernameForm({ current }: { current: string }) {
           <input name="username" defaultValue={current} maxLength={20} autoComplete="off" className={INPUT} />
           <button
             disabled={pending}
-            className="btn-3d shrink-0 rounded-2xl bg-brand px-4 font-bold text-white disabled:opacity-50"
+            className="btn-3d shrink-0 rounded-2xl bg-ink px-4 font-bold text-white disabled:opacity-50"
           >
             Save
           </button>
@@ -36,7 +36,7 @@ export function DeleteAccount() {
   const [state, action, pending] = useActionState<ProfileState, FormData>(deleteAccount, {});
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="w-full py-2 text-sm font-bold text-coral-dark">
+      <button onClick={() => setOpen(true)} className="min-h-11 w-full py-2 text-sm font-bold text-coral-dark">
         Delete my account
       </button>
     );
@@ -47,13 +47,19 @@ export function DeleteAccount() {
       <p className="text-sm text-ink">
         This erases your Breaky, check-ins, lessons, coach chats, posts and comments. It can&apos;t be undone.
       </p>
-      <input name="confirm" placeholder='Type "delete"' autoComplete="off" className={INPUT} />
+      <input
+        name="confirm"
+        aria-label="Type delete to confirm"
+        placeholder='Type "delete"'
+        autoComplete="off"
+        className={INPUT}
+      />
       {state.error && <p className="text-sm font-semibold text-coral-dark">{state.error}</p>}
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" tone="ghost" onClick={() => setOpen(false)}>
           Cancel
         </Button>
-        <Button tone="coral" disabled={pending}>
+        <Button className="!px-2" tone="coral" disabled={pending}>
           Delete forever
         </Button>
       </div>

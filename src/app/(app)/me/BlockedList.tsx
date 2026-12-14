@@ -9,7 +9,7 @@ export function BlockedList({ people }: { people: { id: string; name: string }[]
     <div>
       <p className="mb-1.5 text-sm font-semibold text-ink-soft">Blocked people</p>
       {people.length === 0 ? (
-        <p className="rounded-2xl bg-cloud p-3 text-sm text-ink-soft">
+        <p className="text-sm text-ink-soft">
           Nobody. If someone bothers you in Community, tap Block on their post.
         </p>
       ) : (
@@ -20,7 +20,7 @@ export function BlockedList({ people }: { people: { id: string; name: string }[]
               <button
                 disabled={pending}
                 onClick={() => start(() => unblockUser(p.id))}
-                className="rounded-full bg-white px-3 py-1 text-sm font-bold text-sky-dark ring-1 ring-line disabled:opacity-50"
+                className="min-h-11 rounded-full bg-white px-3 py-1 text-sm font-bold text-sky-dark ring-1 ring-line disabled:opacity-50"
               >
                 Unblock
               </button>
