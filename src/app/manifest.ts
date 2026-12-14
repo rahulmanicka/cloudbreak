@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Cloudbreak",
     short_name: "Cloudbreak",
-    start_url: "/home",
+    start_url: "/cove",
     scope: "/",
     display: "standalone",
     background_color: "#f5f7fc",

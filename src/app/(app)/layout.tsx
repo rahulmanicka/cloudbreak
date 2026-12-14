@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="app-shell min-h-app">
       <AppBar>
-        <Brand href="/home" />
+        <Brand href="/cove" />
         <BottomNav signedIn={!!user} />
         <div className="account-tools flex items-center gap-2 font-extrabold">
           {user && (

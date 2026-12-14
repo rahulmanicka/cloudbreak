@@ -3,18 +3,20 @@
 import { ArrowRight, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { postcard } from "@/content/breaks";
 import { townDetails, type Collection, type Look } from "@/content/cove";
 import { haptic } from "@/lib/native";
+import { Walker } from "./Walker";
+import type { Stop, Cursor } from "./trails";
 
 const places = [
-  { name: "Lighthouse", key: "light", x: 23, y: 27, path: [39, 31] },
-  { name: "Boardwalk", key: "pier", x: 76, y: 30, path: [60, 32] },
-  { name: "Court", key: "court", x: 22, y: 55, path: [43, 52] },
-  { name: "Beach", key: "beach", x: 77, y: 54, path: [55, 48] },
-  { name: "Cottage", key: "room", x: 24, y: 80, path: [44, 75] },
-  { name: "Garden", key: "garden", x: 76, y: 80, path: [55, 75] },
+  { name: "Lighthouse", key: "light", x: 23, y: 27 },
+  { name: "Boardwalk", key: "pier", x: 76, y: 30 },
+  { name: "Court", key: "court", x: 22, y: 55 },
+  { name: "Beach", key: "beach", x: 77, y: 54 },
+  { name: "Cottage", key: "room", x: 24, y: 80 },
+  { name: "Garden", key: "garden", x: 76, y: 80 },
 ] as const;
 
 type Place = (typeof places)[number];
@@ -22,11 +24,13 @@ type LinkOption = { label: string; href: string };
 export type View = "map" | "room" | "garden" | "today" | "log";
 export type Visit = (view: View | "breath") => void;
 
-export function Island({ look, suggested, lesson, visit, signedIn, earned, checkins }: {
+export function Island({ position, remember, look, suggested, lesson, visit, signedIn, earned, checkins }: {
+  position: Cursor; remember: (at: Cursor) => void;
   look: Look; suggested: string; lesson: { slug: string; title: string } | null;
   visit: Visit; signedIn: boolean; earned: Collection; checkins: number;
 }) {
   const [selected, select] = useState<Place | null>(null);
+  const [target, walk] = useState<Stop | null>(null);
   const [tips, setTips] = useState(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
@@ -64,6 +68,20 @@ export function Island({ look, suggested, lesson, visit, signedIn, earned, check
   const key = tips ? "tip" : selected?.key;
   const actions = key && options[key];
 
+  const arrive = useCallback((stop: Stop, cursor: Cursor) => {
+    remember(cursor);
+    walk(null);
+    if (stop === "room" || stop === "garden") return visit(stop);
+    select(places.find(p => p.key === stop)!);
+    haptic("tap");
+  }, [remember, visit]);
+
+  function suggest(button: HTMLButtonElement) {
+    trigger.current = button;
+    haptic("tap");
+    setTips(true);
+  }
+
   function close() {
     select(null);
     setTips(false);
@@ -82,24 +100,21 @@ export function Island({ look, suggested, lesson, visit, signedIn, earned, check
     <div className="town" inert={!!key}>
       <Image src="/cove-map.webp" priority unoptimized alt="" fill />
       {places.map(place =>
-        <button className="landmark" key={place.key}
+        <button className="landmark" key={place.key} data-place={place.key}
+          data-here={position.index > 0 && position.stop === place.key && !target}
+          data-target={target === place.key}
           style={{ left: place.x + "%", top: place.y + "%" }}
           onClick={e => {
-            if (place.key === "garden" || place.key === "room") return visit(place.key);
             haptic("tap");
             trigger.current = e.currentTarget;
-            select(place);
+            walk(place.key);
           }}>
           <span>{place.name}</span>
         </button>)}
       {finds.map(item => <Image key={item.id} alt={item.name} className={`town-object ${item.id}`}
         src={`/cove-${item.id}.webp`} unoptimized width={100} height={100} />)}
-      <button className="islander" aria-label="Ask Breaky for a break idea"
-        style={{ left: (selected?.path[0] ?? 50) + "%", top: (selected?.path[1] ?? 66) + "%" }}
-        onClick={e => { trigger.current = e.currentTarget; haptic("tap"); setTips(true); }}>
-        <Image src={`/breaky/${look.outfit}.webp`} width={160} height={160} unoptimized priority alt="" />
-      </button>
-      <button className="town-tip" onClick={e => { trigger.current = e.currentTarget; haptic("tap"); setTips(true); }}>
+      <Walker start={position} target={target} arrive={arrive} suggest={suggest} outfit={look.outfit} />
+      <button className="town-tip" disabled={!!target} onClick={e => suggest(e.currentTarget)}>
         <span>Breaky’s pick</span>{idea.name} <ChevronRight size={16} />
       </button>
     </div>

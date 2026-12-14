@@ -1,6 +1,6 @@
 # Cloudbreak · The Cove
 
-Open **Explore the Cove** on Today or visit `/cove`. All six destinations are available from day one. Tap Breaky for an off-screen idea based on your interests. The yellow wave button starts a one-minute breathing exercise from anywhere in the Cove.
+The web app, installed web app and iPhone shell start at `/cove`. Tap any of six places and Breaky walks there along the painted paths. Tap a second destination during a walk to change course at the nearest shared path. With reduced motion enabled, destinations open immediately. Tap Breaky for an off-screen idea based on your interests. The yellow wave button starts a one-minute breathing exercise from anywhere in the Cove.
 
 ![The interactive map, Breaky’s cottage and the garden](cove-town.webp)
 
@@ -32,7 +32,7 @@ Use the local setup in the [README](../README.md). Start with a test database. T
 1. Open `/cove?view=today`. Choose a face to see a suggestion. Guests can try this privately. Signed-in users save the choice in the same daily record as the main app.
 2. Tap **Ride it out**. The sun goes down, Breaky takes a seat and the rest of the app gets out of the way. A ring guides six breaths. The speaker turns on locally synthesized surf sounds. Pause, resume or leave at any time.
 3. Open **My log** to see a saved plan, edit today's use entry or tap a previous day. Guests see a path to sign up or log in.
-4. The back arrow on the map returns to `/home`. The lesson library, games, account, SOS and community use shared app screens.
+4. Tap Today → Open full dashboard to reach `/home`. The map header opens Profile or Log in. The lesson library, games, account, SOS and community use shared app screens.
 
 ## Coast trail
 

@@ -64,8 +64,8 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 
 | Screen | Flag | Change |
 | --- | --- | --- |
-| Today and Profile | The map was accessible only by URL. | Add Explore the Cove to Today and Customize Breaky to Profile. Keep daily logging accessible at launch. |
-| Map | Small pins were hard to target and competed with the art. | Make each illustrated landmark and label a single button. Breaky moves toward the selected place when motion is allowed. |
+| Launch and navigation | A back arrow on the new start screen suggested a previous page. | Start on the map with Profile or Log in in the header. Keep Today, My log and breathing in the bottom bar. |
+| Map | Straight moves cut across buildings. | Route Breaky along the painted forks with alternating steps. Recalculate from the current position on a second tap and skip movement when reduced motion is on. |
 | Place details | A full screen of links hid the landmark. | Give each place a short action sheet with a close button, outside tap and Escape. Keep breathing and Help available. |
 | Cottage | Blank thumbnails appeared during image loading and short phones pushed Save below the tabs. | Load the small room files directly, compact the scene at shorter heights and distinguish previews from saved looks. Each locked item explains how to earn it. |
 | Garden | An isolated tree icon felt separate from the rest of the town. | Show four illustrated stages with the chosen Breaky. Label previews and explain each permanent town addition. |

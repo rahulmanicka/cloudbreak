@@ -27,7 +27,7 @@ Directions B (Kurzgesagt deep-space) and C (calm hybrid) were explored and not c
 
 ## Responsive layout
 
-Desktop opens in a height-aware iPhone frame over the park illustration. The corner button expands the current screen. Actual phones and the native app have no frame. Container queries follow the width of the app inside the device. Forms and reading pages stay centered. Signed-in Today, Profile and SOS move to a two-column workspace from 48rem. Bottom tabs move to a fixed navigation rail at 64rem. Today pairs check-in and next steps at tablet widths. On screens at least 80rem wide, the coach shortcut has room beside the workspace. Launch opens Today directly. Guests can select a craving level or start a lesson immediately.
+Desktop opens in a height-aware iPhone frame over the park illustration. The corner button expands the current screen. Actual phones and the native app have no frame. Container queries follow the width of the app inside the device. Forms and reading pages stay centered. Signed-in Today, Profile and SOS move to a two-column workspace from 48rem. Bottom tabs move to a fixed navigation rail at 64rem. Today pairs check-in and next steps at tablet widths. On screens at least 80rem wide, the coach shortcut has room beside the workspace. Launch opens the Cove map. Today, breathing, the log and the cottage are one tap away. Breaky walks along the paths between landmarks. Reduced motion opens the chosen destination immediately.
 
 ## Artwork and interaction
 

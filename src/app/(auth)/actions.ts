@@ -75,7 +75,7 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   } catch (error) {
     return accountError(error);
   }
-  redirect("/home");
+  redirect("/cove");
 }
 
 export async function logout() {

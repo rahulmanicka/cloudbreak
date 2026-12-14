@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 // The iPhone app is a native shell around the live site (Next.js server actions can't be bundled offline).
 // When the site can't load (no signal), Capacitor shows native-shell/offline.html: SOS + all lessons.
-export const START_PATH = "home";
+export const START_PATH = "cove";
 export const LIVE_URL = "https://cloudbreak-seven.vercel.app";
 
 const config: CapacitorConfig = {

@@ -9,7 +9,7 @@ Built by Rahul (Irvington High School, Fremont, CA) for the 2026 Congressional A
 
 This branch includes two working paths. See the [visual walkthrough](design/cove.md) and [screen audit](design/screen-audit.md). The public deployment may be running a different revision.
 
-- `/home` opens the redesigned app in an iPhone frame on desktop. The corner control expands the current screen.
+- Open `/` to start in the Cove. Tap a landmark to walk there or tap a second one to change course. The full Today dashboard is still at `/home`. The corner control expands the desktop phone frame.
 - `/learn` opens the illustrated Coast trail course with eight practice activities and 24 questions.
 - `/play` opens two games and four off-screen activities. Pin a collected postcard in `/me`.
 - `/school` supports voluntary completion sharing. Read the [pilot notes](design/cove.md#school-pilot) before issuing codes.

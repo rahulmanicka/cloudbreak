@@ -21,7 +21,7 @@ async function save(form: FormData) {
   if (quitting in QUITTING) update.quitting = quitting;
   update.interests = cleanInterests(form.getAll("interests"));
   if (Object.keys(update).length) await (await users()).updateOne({ _id: user._id }, { $set: update });
-  redirect(form.get("edit") ? "/me" : "/home");
+  redirect(form.get("edit") ? "/me" : "/cove");
 }
 
 export default async function Onboarding() {

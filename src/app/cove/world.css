@@ -57,13 +57,16 @@
   box-shadow: 0 2px 0 rgb(20 27 52 / .22), 0 3px 12px rgb(20 27 52 / .2);
 }
 .landmark span { transition: transform 120ms var(--ease-press); }
+.landmark[data-target=true] span { color: var(--color-ink); background: var(--color-sun); }
+.landmark:is([data-here=true],[data-target=true]) span { transform: translateY(.65rem); }
 .landmark:is(:focus-visible,:hover) span { background: var(--color-ink); color: white; }
 .landmark:active span { transform: scale(.95); }
 .islander {
   width: clamp(3.75rem, min(23cqw, 16cqh), 7.5rem);
   aspect-ratio: 1;
   position: absolute;
-  transform: translate(-50%,-85%);
+  left: 0;
+  top: 0;
   filter: drop-shadow(0 4px 2px rgb(20 27 52 / .2));
 }
 .islander::before {
@@ -74,7 +77,49 @@
   border-radius: 50%;
   z-index: -1;
 }
-.islander img { width: 100%; }
+.islander img { position: relative; width: 100%; }
+.walking-feet { display: none; }
+.islander[data-walking=true] {
+  pointer-events: none;
+  will-change: transform;
+  --stride: 0;
+  --rise: 0;
+  --lift: 0;
+  --facing: 1;
+}
+.islander[data-walking=true] img {
+  clip-path: var(--costume);
+  transform-origin: 50% 80%;
+  transform: translateY(calc(-4% * var(--rise))) rotate(calc(5deg * var(--facing) + 3deg * var(--stride)));
+}
+.islander[data-walking=true] .walking-feet {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.walking-feet i {
+  --side: 1;
+  position: absolute;
+  width: 17%;
+  height: 28%;
+  top: 67%;
+  left: 46%;
+  border-radius: 55% 55% 45% 45%;
+  background: var(--color-sky-dark);
+  transform-origin: 50% 18%;
+  transform: translate(
+    calc(var(--side) * (34% + var(--stride) * 48%)),
+    min(0%, calc(-39% * var(--side) * var(--lift)))
+  ) rotate(calc(var(--side) * var(--stride) * -26deg));
+}
+.walking-feet i:first-child { --side: -1; left: 38%; filter: brightness(.8); }
+.walking-feet i::after {
+  content: "";
+  position: absolute;
+  inset: 39% -16% -3%;
+  border-radius: 55% 65% 50% 50%;
+  background: radial-gradient(ellipse at 55% 15%, var(--color-brand), var(--color-sky-dark) 85%);
+}
 .town-object { position: absolute; pointer-events: none; }
 .town-object.bike { width: 13%; left: 34%; top: 73%; }
 .town-object.monarch { width: 9%; left: 85%; top: 59%; }
@@ -198,7 +243,4 @@
   .cottage-options { padding-block: .625rem; }
   .cottage-options fieldset { margin-bottom: .875rem; }
   .cottage-options legend { margin-bottom: .375rem; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .islander { transition: left 300ms var(--ease-press), top 300ms var(--ease-press); }
 }

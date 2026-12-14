@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ComponentProps } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Compass, House, LifeBuoy, Sun, Waves } from "lucide-react";
+import { useCallback, useEffect, useState, type ComponentProps } from "react";
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Compass, House, LifeBuoy, Sun, UserRound, Waves } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { canWear, type Collection, type Look } from "@/content/cove";
 import { Island, type View } from "./Island";
+import { origin } from "./trails";
 import { Cottage } from "./Cottage";
 import { Garden } from "./Garden";
 import { LessonArt } from "@/components/LessonArt";
@@ -41,6 +42,7 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
   const view = params.get("view");
   const tab: View = view === "room" || view === "today" || view === "log" || view === "garden" ? view : "map";
   const [guest, setGuest] = useState<Look | null>(null);
+  const [position, remember] = useState(origin);
   const look = journal ? saved : guest ?? saved;
   useEffect(() => {
     if (journal) return;
@@ -69,13 +71,13 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
     return () => document.removeEventListener("visibilitychange", update);
   }, [today]);
 
-  function show(view: View | "breath") {
+  const show = useCallback((view: View | "breath") => {
     haptic("tap");
     if (view !== "breath" && view !== tab) {
       window.history.pushState(null, "", view === "map" ? "/cove" : "/cove?view=" + view);
     }
     setBreathing(view === "breath");
-  }
+  }, [tab]);
 
   return (
     <div className="cove" data-breathing={breathing}>
@@ -83,13 +85,13 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
         <header className={tab === "today" ? "cove-top" : "world-bar"} data-scrolled={scrolled}>
           {tab === "today" ? <button onClick={() => show("log")}><CalendarDays size={17} /> {date}</button> :
             <>
-              {tab === "map" ? <Link href="/home" aria-label="Back to Cloudbreak"><ArrowLeft size={21} /></Link> :
+              {tab === "map" ? <Link href={journal ? "/me" : "/login"}><UserRound size={18} /> {journal ? "Profile" : "Log in"}</Link> :
                 <button aria-label="Back to map" onClick={() => show("map")}><ArrowLeft size={21} /></button>}
               <h1>{titles[tab]}</h1>
             </>}
           <Link href="/help" aria-label="Get real help"><LifeBuoy size={18} /> Help</Link>
         </header>
-        {tab === "map" && <Island look={look} signedIn={!!journal} suggested={suggested} lesson={lesson} earned={earned} checkins={checkins} visit={show} />}
+        {tab === "map" && !breathing && <Island position={position} remember={remember} look={look} signedIn={!!journal} suggested={suggested} lesson={lesson} earned={earned} checkins={checkins} visit={show} />}
         {tab === "room" && <Cottage key={journal ? "member" : look.outfit + look.room} look={look} earned={earned} signedIn={!!journal} apply={apply} />}
         {tab === "garden" && <Garden look={look} signedIn={!!journal} earned={earned} checkins={checkins} visit={show} />}
 
@@ -131,7 +133,7 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested }: {
                 <span>Open the SOS toolkit</span><ChevronRight size={18} />
               </Link>
               <Link href="/home"><Image src="/breaky/wave.webp" width={50} height={50} alt="" />
-                <span>Back to Cloudbreak</span><ChevronRight size={18} />
+                <span>Open full dashboard</span><ChevronRight size={18} />
               </Link>
             </div>
           </div>
