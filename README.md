@@ -5,6 +5,13 @@ Built by Rahul (Irvington High School, Fremont, CA) for the 2026 Congressional A
 
 **Live:** https://cloudbreak-seven.vercel.app
 
+## Design review
+
+This branch includes two working paths. See the [visual walkthrough](design/cove.md) and [screen audit](design/screen-audit.md). The public deployment may be running a different revision.
+
+- `/home` opens the redesigned app in an iPhone frame on desktop. The corner control expands the current screen.
+- `/cove` opens the alternate surf concept. Try **Ride it out** for a minute of guided breathing with optional ocean sounds.
+
 ## What it does
 - **Learn:** 8 short lessons with quizzes, XP, and a "days you showed up" week view (deliberately no streaks: a broken streak feels like failure, the opposite of what quitting needs). Every lesson cites its sources (CDC, NIDA, NCI Smokefree Teen, CA statutes).
 - **Track:** days vape-free and money saved. A relapse resets the quit day but **not** the learning streak.

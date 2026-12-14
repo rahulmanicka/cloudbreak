@@ -73,8 +73,9 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
         // A wheel gesture over the illustration should also move the app.
         const el = screen.current;
         if (!el || event.ctrlKey || el.contains(event.target as Node)) return;
-        if (el.scrollHeight > el.clientHeight) {
-          el.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1);
+        const port = el.querySelector<HTMLElement>(".cove main:not([hidden])") ?? el;
+        if (port.scrollHeight > port.clientHeight) {
+          port.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? port.clientHeight : 1);
         }
       }}
     >

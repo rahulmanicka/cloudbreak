@@ -30,6 +30,14 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | Offline SOS | The iPhone fallback used different colors and lost a second every time the timer resumed. | The shell bundles Nunito, reads the shared theme and keeps help pinned. Its timer uses elapsed time and announces breathing cues. |
 | Offline lessons | Each step scrolled away from the lesson. Completion incorrectly implied automatic credit after reconnecting. | Keep the current step in view, return focus to the selected lesson and explain offline practice. |
 
+## The Cove concept
+
+| Screen | What the review flagged | What changed |
+| --- | --- | --- |
+| Cove Today | A row of numbers made it hard to decide what to do during a craving. | The five Breaky expressions lead to a tailored suggestion, with a one-minute breathing exercise always available. The date and Help stay within reach as the illustration scrolls away. |
+| Ride it out | Competing prompts and a running clock could distract from the breathing cue. | One dusk scene frames a ring timed to four seconds in and six seconds out. Six segments show elapsed breaths. The ring stays still with reduced motion. Sound is optional. |
+| My log | An empty calendar could suggest a new visitor had already missed check-ins. | Guests see how to start a plan. Account holders see only their own progress, log and calendar. |
+
 ## Motion and evidence
 
 Frequent tab changes are immediate. Press feedback uses a 120 ms scale transition. The occasional coach dialog uses a 280 ms transform and opacity transition. Reduced motion removes movement and keeps the game playable. A breathing ring follows the timer cues and disappears with reduced motion. Capacitor handles haptics for timer actions, craving selections and saved milestones. Physical iPhone timing and native notification permissions still need device verification.

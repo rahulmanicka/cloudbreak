@@ -25,6 +25,7 @@ export async function logToday(used: boolean) {
   ).updateOne({ userId: user._id, day }, { $set: { used, at: new Date() } }, { upsert: true });
   revalidatePath("/home");
   revalidatePath("/me");
+  revalidatePath("/cove");
 }
 
 /** Optional: how strong cravings are today (1 = barely, 5 = really hard). */
@@ -37,6 +38,7 @@ export async function checkIn(level: number) {
   ).updateOne({ userId: user._id, day }, { $set: { level, at: new Date() } }, { upsert: true });
   revalidatePath("/home");
   revalidatePath("/me");
+  revalidatePath("/cove");
 }
 
 /**
