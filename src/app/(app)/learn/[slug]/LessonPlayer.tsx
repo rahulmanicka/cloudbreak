@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/ui";
 import { haptic } from "@/lib/native";
 import type { Lesson } from "@/content/lessons";
 import { completeLesson, type CompleteResult } from "../actions";
+import { BrainLoop } from "./BrainLoop";
 import { Practice } from "./Practice";
 
 interface Props {
@@ -138,7 +139,7 @@ export function LessonPlayer({ lesson, number, practice, fromCove, nextLesson }:
         )}
         {step === 1 && (
           <>
-            <Breaky pose="think" size={84} className="mb-4" />
+            {lesson.activity === "loop" ? <BrainLoop /> : <Breaky pose="think" size={84} className="mb-4" />}
             {lesson.cards.slice(1).map((card) => (
               <section key={card.title} className="mb-5">
                 <h2 className="text-xl font-black">{card.title}</h2>
