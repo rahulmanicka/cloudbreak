@@ -6,14 +6,14 @@ The web app, installed web app and iPhone shell start at `/cove`. Tap any of six
 
 These screenshots use an isolated test account. The map, four new looks, cottage interiors, town objects and tree growth stages were illustrated with ChatGPT Image using Cloudbreak’s mascot and coastal art. The map controls and collectible items are rendered separately.
 
-| Place | What to try |
-| --- | --- |
-| Lighthouse | Continue Coast trail or browse lessons. |
-| Boardwalk | Visit the community with an account or take a music break. |
-| Court | Shoot five baskets or choose a different game or activity. |
-| Beach | Breathe with the waves or open SOS. |
-| Cottage | Preview outfits and rooms. Shuffle unlocked combinations, undo or save. |
-| Garden | Preview four stages of the tree and see what adds each object to the map. |
+| Map label | Landmark | What to try |
+| --- | --- | --- |
+| Lessons | Lighthouse | Open your next lesson or browse the library. |
+| Community | Boardwalk | Read posts with an account or take a music break. |
+| Games | Court | Shoot five baskets or choose a different game or activity. |
+| Breathe & SOS | Beach | Breathe with the waves or open SOS. |
+| Customize | Cottage | Preview outfits and rooms. Shuffle unlocked combinations, undo or save. |
+| My tree | Garden | Preview four stages of the tree and see what adds each object to the map. |
 
 ### Make it yours
 

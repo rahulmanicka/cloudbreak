@@ -78,6 +78,15 @@ I applied No AI Design Slop’s checks for hierarchy, consistency, truthful data
 | Cove tour | Six equally prominent labels made it hard to connect the text to one destination. | Keep the real map visible, light the current stop and let Breaky walk there. A single panel names the next stop and stays clear of the landmarks. |
 | Profile | A separate tutorial banner would compete with the postcard and account actions. | Put the replay link alongside the other Cove shortcuts. |
 
+## Finding your way around the Cove
+
+| Screen | What got in the way | Change |
+| --- | --- | --- |
+| Map | People had to remember which building opened which feature. | Label each landmark with the feature and a matching icon, including a book for Lessons and chat bubbles for Community. |
+| Tour | The next button named a landmark before explaining its purpose. | Use the same feature names as the map for each step and its next button. Explain the setting in the guide text. |
+| Destination menus | The lighthouse menu asked people to continue a trail without saying where it led. | Keep the selected feature as the heading and name the action, such as Open lesson or Read community posts. |
+| My tree and Customize | Links back to features used different names from the navigation. | Use Browse lessons and Customize Breaky for shortcuts and match the map and tab labels. |
+
 ## Motion and evidence
 
 Frequent tab changes are immediate. Press feedback uses a 120 ms scale transition. The occasional coach dialog uses a 280 ms transform and opacity transition. Reduced motion removes movement and keeps the game playable. A breathing ring follows the timer cues and disappears with reduced motion. Capacitor handles haptics for timer actions, craving selections and saved milestones. Physical iPhone timing and native notification permissions still need device verification.

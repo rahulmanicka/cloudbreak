@@ -1,37 +1,32 @@
+import { BookOpen, Gamepad2, MessagesSquare, Shirt, TreeDeciduous, Waves, type LucideIcon } from "lucide-react";
 import type { Stop } from "./trails";
 
 // The map and the guide share their labels, hit areas and walking destinations.
 export const places = [
   {
-    key: "room", name: "Cottage", x: 24, y: 80,
-    title: "Your profile",
-    detail: "Hi, I’m Breaky! Tap the Cottage to change my outfit, pick a room or open your profile.",
+    key: "room", name: "Customize", icon: Shirt, x: 24, y: 80,
+    detail: "Hi, I’m Breaky! Tap Customize at the cottage to change my outfit, pick a room or open your profile.",
   },
   {
-    key: "court", name: "Court", x: 22, y: 55,
-    title: "Games and quick breaks",
-    detail: "Take five shots at the Court in Pier Hoops. Then grab a ball and try five more outside.",
+    key: "court", name: "Games", icon: Gamepad2, x: 22, y: 55,
+    detail: "Shoot hoops on the court or pick a break away from your screen, like drawing or playing a song.",
   },
   {
-    key: "light", name: "Lighthouse", x: 23, y: 27,
-    title: "Short lessons",
-    detail: "Start at the Lighthouse to learn what sets off a craving and practice what to do next.",
+    key: "light", name: "Lessons", icon: BookOpen, x: 23, y: 27,
+    detail: "The lighthouse is your classroom. Try a short lesson on what triggers a craving and what to do next.",
   },
   {
-    key: "pier", name: "Boardwalk", x: 76, y: 30,
-    title: "Your community",
-    detail: "Visit the Boardwalk to read what’s helped other people or share a small win of your own.",
+    key: "pier", name: "Community", icon: MessagesSquare, x: 76, y: 30,
+    detail: "The community meets on the boardwalk. Read other people’s posts or share a small win of your own.",
   },
   {
-    key: "beach", name: "Beach", x: 77, y: 54,
-    title: "A moment to breathe",
-    detail: "Head to the Beach for the SOS toolkit. For a one-minute breather, tap the yellow waves below.",
+    key: "beach", name: "Breathe & SOS", icon: Waves, x: 77, y: 54,
+    detail: "Take six slow breaths at the beach or open the SOS toolkit. The yellow waves start a breathing break, too.",
   },
   {
-    key: "garden", name: "Garden", x: 76, y: 80,
-    title: "Watch your tree grow",
-    detail: "Check-ins, new lessons and activities grow your Garden tree. Miss a day? Your tree stays put.",
+    key: "garden", name: "My tree", icon: TreeDeciduous, x: 76, y: 80,
+    detail: "Check in, finish a lesson or try a new activity to grow your tree in the garden. Miss a day? Nothing resets.",
   },
 ] as const satisfies readonly {
-  key: Stop; name: string; x: number; y: number; title: string; detail: string;
+  key: Stop; name: string; icon: LucideIcon; x: number; y: number; detail: string;
 }[];

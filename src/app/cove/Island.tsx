@@ -34,11 +34,11 @@ export function Island({ position, remember, look, suggested, lesson, visit, sig
   const finds = townDetails(earned, checkins).filter(item => item.found);
   const options: Record<string, [LinkOption, LinkOption]> = {
     light: [
-      { label: lesson ? "Continue the trail" : "Review the trail", href: lesson ? `/learn/${lesson.slug}?from=cove` : "/learn?from=cove" },
+      { label: lesson ? "Open lesson" : "Review lessons", href: lesson ? `/learn/${lesson.slug}?from=cove` : "/learn?from=cove" },
       { label: "All lessons", href: "/learn?from=cove" },
     ],
     pier: [
-      { label: signedIn ? "Visit the community" : "Log in for community", href: signedIn ? "/c?from=cove" : "/login" },
+      { label: signedIn ? "Read community posts" : "Log in for community", href: signedIn ? "/c?from=cove" : "/login" },
       { label: "Take a music break", href: "/play?pick=pier&from=cove" },
     ],
     court: [
@@ -56,7 +56,7 @@ export function Island({ position, remember, look, suggested, lesson, visit, sig
   };
   const descriptions: Record<string, string> = {
     light: lesson ? lesson.title : "You’ve finished every lesson. Revisit any chapter.",
-    pier: "Read what others are trying or put on a favorite song.",
+    pier: "Read other people’s posts, share a win or ask for support.",
     court: "Five shots here, then five away from your phone.",
     beach: "Follow the waves for six slow breaths. Sound is optional.",
     tip: `Got ${idea.time}? Here’s something to try away from your screen.`,
@@ -108,7 +108,7 @@ export function Island({ position, remember, look, suggested, lesson, visit, sig
       {places.map((place, index) =>
         <button className="landmark" key={place.key} data-place={place.key}
           aria-current={guide?.key === place.key ? "step" : undefined}
-          aria-label={guide ? (guide === place ? "Visit " : "Show ") + place.name : undefined}
+          aria-label={guide ? (guide === place ? "Open " : "Show ") + place.name : undefined}
           data-here={position.index > 0 && position.stop === place.key && !target}
           data-target={target === place.key}
           style={{ left: place.x + "%", top: place.y + "%" }}
@@ -119,7 +119,7 @@ export function Island({ position, remember, look, suggested, lesson, visit, sig
             trigger.current = e.currentTarget;
             walk({ stop: place.key, preview: false });
           }}>
-          <span>{place.name}</span>
+          <span><place.icon aria-hidden strokeWidth={2.4} />{place.name}</span>
         </button>)}
       {finds.map(item => <Image key={item.id} alt={item.name} className={`town-object ${item.id}`}
         src={`/cove-${item.id}.webp`} unoptimized width={100} height={100} />)}
@@ -131,7 +131,9 @@ export function Island({ position, remember, look, suggested, lesson, visit, sig
     {guide && step !== null && <section className="tour-guide" aria-label="Cove tour">
       <div aria-live="polite" aria-atomic="true">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xl font-black"><span className="sr-only">{guide.name}. </span>{guide.title}</h2>
+          <h2 className="flex items-center gap-2 text-xl font-black">
+            <guide.icon aria-hidden size={21} className="text-sky-dark" />{guide.name}
+          </h2>
           <span className="shrink-0 text-sm font-extrabold tabular-nums text-sky-dark">{step + 1} of {places.length}</span>
         </div>
         <p className="mt-1 font-semibold text-ink-soft">{guide.detail}</p>

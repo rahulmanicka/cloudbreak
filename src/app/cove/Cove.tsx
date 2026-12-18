@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ComponentProps } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Compass, House, LifeBuoy, Sun, UserRound, Waves } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Compass, LifeBuoy, Shirt, Sun, UserRound, Waves } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { canWear, type Collection, type Look } from "@/content/cove";
 import { Island, type View } from "./Island";
@@ -30,7 +30,7 @@ type Journal = {
   plan: ComponentProps<typeof StatTiles>;
 };
 
-const titles = { map: "The Cove", room: "Breaky’s cottage", garden: "Garden", today: "Today", log: "My log" };
+const titles = { map: "The Cove", room: "Customize Breaky", garden: "My tree", today: "Today", log: "My log" };
 
 export function Cove({ journal, lesson, saved, earned, checkins, suggested, firstVisit }: {
   firstVisit: boolean;
@@ -193,7 +193,7 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested, firs
           <button aria-current={tab === "today" ? "page" : undefined} onClick={() => show("today")}><Sun />Today</button>
           <button className="cove-wave" aria-label="Breathe" onClick={() => show("breath")}><Waves /></button>
           <button aria-current={tab === "log" ? "page" : undefined} onClick={() => show("log")}><CalendarDays />My log</button>
-          <button aria-current={tab === "room" ? "page" : undefined} onClick={() => show("room")}><House />Cottage</button>
+          <button aria-label="Customize Breaky" aria-current={tab === "room" ? "page" : undefined} onClick={() => show("room")}><Shirt />Customize</button>
         </nav>
       </div>
       {breathing && <Breath close={() => show(tab)} />}

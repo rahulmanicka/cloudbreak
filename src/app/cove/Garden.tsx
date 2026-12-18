@@ -53,7 +53,7 @@ export function Garden({ earned, signedIn, checkins, visit, look }: {
         </button>
         <Link href="/learn?from=cove">
           <Image src="/room-studio.webp" width={48} height={48} className="size-12 rounded-control object-cover" alt="" />
-          <span>{signedIn && <small>{earned.lessons} of {LESSONS.length} lessons</small>}Visit the lighthouse</span><ChevronRight size={18} />
+          <span>{signedIn && <small>{earned.lessons} of {LESSONS.length} lessons</small>}Browse lessons</span><ChevronRight size={18} />
         </Link>
         <Link href="/play?from=cove">
           <Image src="/breaky/court.webp" width={48} height={48} className="size-12 rounded-control object-cover" alt="" />
@@ -61,7 +61,7 @@ export function Garden({ earned, signedIn, checkins, visit, look }: {
         </Link>
         <button onClick={() => visit("room")}>
           <Image src={`/breaky/${look.outfit}.webp`} width={48} height={48} alt="" />
-          <span><small>{wardrobe.length} looks · {rooms.length} rooms</small>Visit the cottage</span><ChevronRight size={18} />
+          <span><small>{wardrobe.length} looks · {rooms.length} rooms</small>Customize Breaky</span><ChevronRight size={18} />
         </button>
       </div>
     </div>

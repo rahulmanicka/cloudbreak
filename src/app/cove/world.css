@@ -104,7 +104,14 @@
   font-weight: 1000;
   box-shadow: 0 2px 0 rgb(20 27 52 / .22), 0 3px 12px rgb(20 27 52 / .2);
 }
-.landmark span { transition: transform 120ms var(--ease-press); }
+.landmark span {
+  gap: .375rem;
+  padding: .4rem .75rem;
+  transition: transform 120ms var(--ease-press);
+}
+.landmark svg { width: 1.15em; height: 1.15em; flex: none; }
+.landmark:not(:hover,:focus-visible,[aria-current],[data-target=true]) span svg { color: var(--color-sky-dark); }
+.island[data-touring=true] .landmark:not([aria-current],:hover,:focus-visible) span svg { color: var(--color-sky); }
 .landmark[data-target=true] span { color: var(--color-ink); background: var(--color-sun); }
 .landmark:is([data-here=true],[data-target=true]) span { transform: translateY(.65rem); }
 .landmark:is(:focus-visible,:hover) span { background: var(--color-ink); color: white; }
@@ -278,6 +285,7 @@
   text-align: center;
 }
 @container cove (width < 22rem) {
+  .landmark span { gap: .25rem; padding-inline: .5rem; }
   .cottage-options { padding-inline: .75rem; }
   .cottage-options fieldset div { gap: .3rem; }
   .town-tip span { display: none; }

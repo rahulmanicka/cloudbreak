@@ -108,7 +108,7 @@
   inset: auto 0 0;
   height: var(--cove-nav);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(max-content, 1fr);
   align-items: center;
   padding-inline: .5rem;
   padding-bottom: var(--cove-bottom);
