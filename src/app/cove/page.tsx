@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+// Reads the login cookie, so never prerender it (builds have no SESSION_SECRET).
+export const dynamic = "force-dynamic";
+
 export default async function CovePage() {
   const user = await currentUser();
   const today = user && dayKey(new Date(), user.tz);
