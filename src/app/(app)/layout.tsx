@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { Star } from "lucide-react";
 import { FloatingBreaky } from "@/components/FloatingBreaky";
 import { HelpPill } from "@/components/HelpPill";
+import { NativeAppTabs } from "@/components/NativeAppTabs";
 import { currentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </AppBar>
       <main className="app-content">{children}</main>
       {user && <FloatingBreaky />}
+      <NativeAppTabs />
     </div>
   );
 }

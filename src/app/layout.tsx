@@ -21,13 +21,19 @@ export const viewport: Viewport = {
   themeColor: "#7cc8f8",
 };
 
+// Runs before first paint, so the iPhone app never flashes the web bars. (Capacitor appends this to the UA.)
+const NATIVE_FLAG = `if(navigator.userAgent.indexOf("CloudbreakApp")>-1)document.documentElement.classList.add("cb-native")`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={nunito.variable}>
+    <html lang="en" className={nunito.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: NATIVE_FLAG }} />
+      </head>
       {/* suppressHydrationWarning: extensions like Grammarly inject attributes into <body> */}
       <body className="font-sans antialiased" suppressHydrationWarning>
         <DeviceFrame>{children}</DeviceFrame>

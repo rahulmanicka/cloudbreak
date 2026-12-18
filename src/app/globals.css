@@ -601,3 +601,13 @@
   }
   .app-content:has(> .feed, > .shelf) { width: min(100%, 48rem); }
 }
+
+/* ---------- iPhone app: native glass tab bar ----------
+   The bar is UIKit (ios/App/App/CapacitorView.swift). It reports how much of the bottom it covers as
+   --cb-tabbar-h (0 while hidden, e.g. lessons and Breathe); the web bars hide and layouts clear it. */
+.cb-native .app-nav, .cb-native .cove-nav { display: none; }
+.cb-native {
+  --cb-nav-h: max(var(--cb-tabbar-h, calc(3.5rem + env(safe-area-inset-bottom))), env(safe-area-inset-bottom));
+}
+.cb-native .app-shell { --nav-offset: calc(var(--cb-nav-h) + 1rem); }
+.cb-native .cove { --cove-nav: var(--cb-nav-h); }

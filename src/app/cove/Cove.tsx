@@ -13,7 +13,7 @@ import { dismissCoveTour } from "./actions";
 import { Cottage } from "./Cottage";
 import { Garden } from "./Garden";
 import { LessonArt } from "@/components/LessonArt";
-import { haptic } from "@/lib/native";
+import { claimNativeTabs, haptic, NATIVE_TABS, setNativeTabs } from "@/lib/native";
 import { CravingCheck } from "../(app)/home/CravingCheck";
 import { DailyLog } from "../(app)/home/DailyLog";
 import { HabitCalendar } from "../(app)/home/HabitCalendar";
@@ -65,7 +65,8 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested, firs
     }
   }
   const [scrolled, setScrolled] = useState(false);
-  const [breathing, setBreathing] = useState(false);
+  // The iPhone app's Breathe tab opens /cove?breathe=1 from other pages.
+  const [breathing, setBreathing] = useState(() => params.has("breathe"));
   const [date, setDate] = useState("");
   const today = journal?.today;
   useEffect(() => {
@@ -99,6 +100,17 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested, firs
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [touring, breathing, endTour]);
+
+  // iPhone app: the native glass tab bar replaces .cove-nav. Breathing gets the whole screen.
+  useEffect(() => claimNativeTabs((i) => show(NATIVE_TABS[i].view), () => {
+    document.querySelector(".cove main:not([hidden])")?.scrollTo({ top: 0, behavior: "smooth" });
+  }), [show]);
+  useEffect(() => {
+    if (params.has("breathe")) window.history.replaceState(null, "", tab === "map" ? "/cove" : "/cove?view=" + tab);
+  }, [params, tab]);
+  useEffect(() => {
+    setNativeTabs(!breathing, NATIVE_TABS.findIndex((t) => t.view === tab) === -1 ? 0 : NATIVE_TABS.findIndex((t) => t.view === tab));
+  }, [breathing, tab]);
 
   return (
     <div className="cove" data-breathing={breathing}>
