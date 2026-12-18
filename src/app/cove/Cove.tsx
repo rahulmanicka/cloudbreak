@@ -19,6 +19,7 @@ import { DailyLog } from "../(app)/home/DailyLog";
 import { HabitCalendar } from "../(app)/home/HabitCalendar";
 import { StatTiles } from "../(app)/home/StatTiles";
 import { Breath } from "./Breath";
+import { FloatingBreaky } from "@/components/FloatingBreaky";
 import "./world.css";
 
 type Journal = {
@@ -114,6 +115,7 @@ export function Cove({ journal, lesson, saved, earned, checkins, suggested, firs
 
   return (
     <div className="cove" data-breathing={breathing}>
+      {journal && !touring && <FloatingBreaky />}
       <div hidden={breathing}>
         <header className={tab === "today" ? "cove-top" : "world-bar"} data-scrolled={scrolled}>
           {tab === "today" ? <button onClick={() => show("log")}><CalendarDays size={17} /> {date}</button> :

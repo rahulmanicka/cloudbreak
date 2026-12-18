@@ -611,3 +611,51 @@
 }
 .cb-native .app-shell { --nav-offset: calc(var(--cb-nav-h) + 1rem); }
 .cb-native .cove { --cove-nav: var(--cb-nav-h); }
+
+/* Floating Breaky: the buddy button sits just above whichever bottom bar is showing (web or native glass). */
+.coach-shortcut { bottom: var(--fab-bottom, var(--nav-offset, 1.5rem)); }
+.cove { --fab-bottom: calc(var(--cove-nav) + .75rem); }
+.cove .coach-shortcut { z-index: 40; } /* above the map scene and its walking Breaky */
+.cove[data-breathing="true"] .coach-shortcut { display: none; }
+
+/* Its chat opens as a bottom sheet (about 60% tall) and expands to full screen. */
+dialog.breaky-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  height: min(62dvh, 36rem);
+  padding: 0 0 env(safe-area-inset-bottom);
+  border: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--color-cloud);
+  box-shadow: 0 -10px 40px -12px rgb(20 27 52 / .3);
+  transition: height 320ms var(--ease-sheet), border-radius 320ms var(--ease-sheet);
+}
+dialog.breaky-sheet[data-full="true"] {
+  height: 100dvh;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top);
+}
+dialog.breaky-sheet::backdrop { background: rgb(20 27 52 / .3); }
+@media (min-width: 64rem) {
+  dialog.breaky-sheet:not([data-full="true"]) {
+    inset: auto 1rem 1rem auto;
+    width: 28rem;
+    height: min(70dvh, 40rem);
+    border-radius: var(--radius-card);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.breaky-sheet { transition: none; }
+}
+dialog.breaky-sheet:focus { outline: none; }
+:root { --safe-top: env(safe-area-inset-top); }
+.coach-shortcut { transition: transform 260ms cubic-bezier(.23, 1, .32, 1), opacity 200ms ease; }
+.coach-shortcut[data-tucked="true"] { transform: translateY(24px) scale(.9); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .coach-shortcut { transition: opacity 150ms ease; }
+  .coach-shortcut[data-tucked="true"] { transform: none; }
+}
